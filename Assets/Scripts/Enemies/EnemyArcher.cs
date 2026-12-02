@@ -14,8 +14,10 @@ namespace AbyssFirstPersonController
         [SerializeField, Min(0.05f)] private float aimLockTime = 0.35f;
         [SerializeField, Min(0.1f)] private float hitRadius = 0.6f;
         [SerializeField] private Vector3 targetOffset = new Vector3(0f, 1.2f, 0f);
+        [SerializeField] private EnemyAnimationEvents animationEvents;
 
         public event Action KilledTarget;
+        public event Action AttackStarted;
 
         private Health health;
         private Health targetHealth;
@@ -24,10 +26,12 @@ namespace AbyssFirstPersonController
         private float phaseEndTime;
         private Vector3 lockedDirection;
         private float damageMultiplier = 1f;
+        private float attackStartTime;
 
         private Vector3 TargetPoint => target.position + targetOffset;
 
         public void ScaleDamage(float multiplier) => damageMultiplier *= multiplier;
+        private float ReleaseTime => attackStartTime + data.windupTime;
 
         private void Awake()
         {
@@ -43,6 +47,7 @@ namespace AbyssFirstPersonController
             if (health == null) { Fail("EnemyArcher needs a Health component."); return; }
             if (target == null) { Fail("EnemyArcher could not find the player."); return; }
             if (targetHealth == null) { Fail("Player needs a Health component."); return; }
+            if (animationEvents == null) { Fail("EnemyArcher needs an EnemyAnimationEvents reference."); return; }
 
             aimLine.enabled = false;
         }
@@ -80,11 +85,13 @@ namespace AbyssFirstPersonController
         private void OnEnable()
         {
             if (health != null) health.Died += OnDied;
+            if (animationEvents != null) animationEvents.StrikeFrame += OnReleaseFrame;
         }
 
         private void OnDisable()
         {
             if (health != null) health.Died -= OnDied;
+            if (animationEvents != null) animationEvents.StrikeFrame -= OnReleaseFrame;
         }
 
         private void OnDied()
@@ -92,6 +99,13 @@ namespace AbyssFirstPersonController
             state = State.Dead;
             aimLine.enabled = false;
             gameObject.SetActive(false);
+        }
+
+        private void OnReleaseFrame()
+        {
+            if (state != State.Aiming) return;
+
+            Release();
         }
 
         private void GoIdle()
@@ -112,10 +126,13 @@ namespace AbyssFirstPersonController
         private void StartAiming()
         {
             state = State.Aiming;
-            phaseEndTime = Time.time + data.windupTime;
+            attackStartTime = Time.time;
+            phaseEndTime = Time.time + data.windupTime + 0.5f;
             lockedDirection = (TargetPoint - shootPoint.position).normalized;
             aimLine.enabled = true;
             ShowAimLine(Color.white);
+
+            AttackStarted?.Invoke();
         }
 
         private void UpdateAiming()
@@ -130,7 +147,7 @@ namespace AbyssFirstPersonController
             }
 
             // Track the player until the final aimLockTime window, where the shot direction locks in.
-            bool isTracking = (phaseEndTime - Time.time) > aimLockTime;
+            bool isTracking = (ReleaseTime - Time.time) > aimLockTime;
             if (isTracking)
             {
                 lockedDirection = (TargetPoint - shootPoint.position).normalized;
@@ -141,11 +158,17 @@ namespace AbyssFirstPersonController
                 ShowAimLine(Color.red);
             }
 
-            if (Time.time >= phaseEndTime)
+            if (Time.time > phaseEndTime)
             {
-                Shoot();
-                BeginRecovery();
+                Debug.LogWarning("Release event did not arrive; check the archer attack clip.", this);
+                Release();
             }
+        }
+
+        private void Release()
+        {
+            Shoot();
+            BeginRecovery();
         }
 
         private void Shoot()

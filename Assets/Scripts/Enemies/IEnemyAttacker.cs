@@ -6,5 +6,7 @@ namespace AbyssFirstPersonController
     {
         event Action KilledTarget;
         void ScaleDamage(float multiplier);
+
+        event Action AttackStarted;
     }
 }

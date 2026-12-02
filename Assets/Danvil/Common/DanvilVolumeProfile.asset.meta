@@ -1,0 +1,15 @@
+fileFormatVersion: 2
+guid: 6f7e159183b0a4148ba9c12e3c1289b9
+NativeFormatImporter:
+  externalObjects: {}
+  mainObjectFileID: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 358880
+  packageName: Sword and Shield
+  packageVersion: 1.0
+  assetPath: Assets/Danvil/Common/DanvilVolumeProfile.asset
+  uploadId: 864406

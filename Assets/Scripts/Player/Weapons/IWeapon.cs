@@ -9,5 +9,6 @@ namespace AbyssFirstPersonController
         ActionStatus Tick(ICombatInputManager input);
         bool TryInterrupt(InterruptReason reason);
         bool IsBlocking { get; }
+        public float CurrentCharge { get; }
     }
 }

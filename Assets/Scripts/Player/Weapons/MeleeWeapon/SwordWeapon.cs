@@ -12,6 +12,10 @@ namespace AbyssFirstPersonController
 
         private enum ChargePhase { None, Charging, Swinging }
 
+        private static readonly int BlockingHash = Animator.StringToHash("Blocking");
+        private static readonly int ChargingHash = Animator.StringToHash("Charging");
+        private static readonly int ChargeRatioHash = Animator.StringToHash("ChargeRatio");
+
         private ChargePhase chargePhase;
         private float chargeStartTime;
         private float chargeRatio;
@@ -20,7 +24,10 @@ namespace AbyssFirstPersonController
 
         public override WeaponType Type => WeaponType.Sword;
         public override bool IsBlocking => currentAction != null && currentAction == blockAction;
+        private float ChargeProgress => Mathf.Clamp01((Time.time - chargeStartTime) / currentAction.fullChargeTime);
         private float CurrentChargeRatio => chargePhase == ChargePhase.Swinging ? chargeRatio : 1f;
+        public override float CurrentCharge => chargePhase == ChargePhase.Charging ? ChargeProgress : 0f;
+
         private readonly HashSet<IDamageable> damageablesHit = new HashSet<IDamageable>();
         private readonly List<DamageResult> hitResults = new List<DamageResult>();
 
@@ -35,6 +42,7 @@ namespace AbyssFirstPersonController
                     action = primaryAction;                  
                     break;
                 case CombatSlot.Secondary:
+                    ResetChargeFull();
                     action = secondaryAction;
                     break;
                 case CombatSlot.Skill1:
@@ -57,10 +65,15 @@ namespace AbyssFirstPersonController
             currentAction = action;
             startContext = context;
 
-            if (action == blockAction) return;
+            if (action == blockAction)
+            {
+                SetBlocking(true);
+                return;
+            }
 
             chargePhase = ChargePhase.Charging;
             chargeStartTime = Time.time;
+            SetCharging(true);
         }
 
         public override ActionStatus Tick(ICombatInputManager input)
@@ -74,6 +87,7 @@ namespace AbyssFirstPersonController
         {
             if (input.Block) return ActionStatus.Running;
 
+            SetBlocking(false);
             currentAction = null;
             return ActionStatus.Finished;
         }
@@ -94,27 +108,62 @@ namespace AbyssFirstPersonController
             }
 
             if (input.Block) return EndHeavy(ActionStatus.Cancelled);
-            if (!input.SecondaryHeld) ReleaseHeavy();
+            if (!input.SecondaryHeld)
+            {
+                ReleaseHeavy();
+                return ActionStatus.Running;
+            }
 
+            SetChargeRatio(ChargeProgress);
+            CheckChargeFull(ChargeProgress);
             return ActionStatus.Running;
         }
 
         private void ReleaseHeavy()
         {
             swingStartTime = Time.time;
-            chargeRatio = Mathf.Clamp01((Time.time - chargeStartTime) / currentAction.fullChargeTime);
+            chargeRatio = ChargeProgress;
             chargePhase = ChargePhase.Swinging;
             swingFinished = false;
+
+            SetCharging(false);
             base.BeginAction(currentAction, combat.fpscontroller.currentLocomotionContext);
         }
 
         private ActionStatus EndHeavy(ActionStatus actionStatus)
         {
+            if (actionStatus == ActionStatus.Cancelled)
+            {
+                SetCharging(false);
+            }
+
             chargePhase = ChargePhase.None;
             currentAction = null;
 
             return actionStatus;
         }
+
+        private void SetBlocking(bool blocking)
+        {
+            animator.SetBool(BlockingHash, blocking);
+        }
+
+        private void SetChargeRatio(float ratio)
+        {
+            animator.SetFloat(ChargeRatioHash, ratio);
+        }
+
+        private void SetCharging(bool charging)
+        {
+            animator.SetBool(ChargingHash, charging);
+
+            // Reset ChargeRatio so the next heavy attack does not start on a drawn frame.
+            if (!charging)
+            {
+                animator.SetFloat(ChargeRatioHash, 0f);
+            }
+        }
+
         public override void AnimEvent_ActionHit()
         {
             if (currentAction == null) return;
@@ -134,6 +183,7 @@ namespace AbyssFirstPersonController
                     hitResults.Add(result);
                 }
             }
+
             if (damageablesHit.Count > 0)
             {
                 combat.ReportHit(new HitReport(currentAction, startContext, hitResults.ToArray(), Type, CurrentChargeRatio));
@@ -177,7 +227,7 @@ namespace AbyssFirstPersonController
 
         public override bool TryInterrupt(InterruptReason reason)
         {
-            if(reason != InterruptReason.Death)
+            if (reason != InterruptReason.Death)
             {
                 if (currentAction == null || chargePhase == ChargePhase.Swinging)
                     return false;
@@ -188,8 +238,15 @@ namespace AbyssFirstPersonController
                 }
             }
 
-            chargePhase = ChargePhase.None;
-            return base.TryInterrupt(reason);
+            bool interrupted = base.TryInterrupt(reason);
+            if (interrupted)
+            {
+                chargePhase = ChargePhase.None;
+                SetBlocking(false);
+                SetCharging(false);
+            }
+
+            return interrupted;
         }
     }
 }
