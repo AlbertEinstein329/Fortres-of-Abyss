@@ -17,10 +17,15 @@ namespace AbyssFirstPersonController
         [SerializeField] private WeaponBase equippedWeapon;
         [SerializeField] private WeaponBase[] weapons;
 
+        public void ForwardActionHit() => equippedWeapon.AnimEvent_ActionHit();
+        public void ForwardActionEnd() => equippedWeapon.AnimEvent_ActionEnd();
+
         public IWeapon EquippedWeapon => equippedWeapon;
         public bool IsBlocking => equippedWeapon != null && equippedWeapon.IsBlocking;
+        public float CurrentCharge => equippedWeapon != null ? equippedWeapon.CurrentCharge : 0f;
         public event Action<HitReport> HitConfirmed;
         public event Action<WeaponType> WeaponChanged;
+        public event Action ChargeFull;
 
         private void Awake()
         {
@@ -48,12 +53,11 @@ namespace AbyssFirstPersonController
                 return;
             }
 
-            // Initialize every weapon now because inactive GameObjects do not run Awake/Update,
-            // and weapons like the bow need to cache their rest pose before being equipped.
+            // Initialize every weapon now because inactive GameObjects do not run Awake/Update.
             foreach (WeaponBase weapon in weapons)
             {
                 weapon.Initialize(this);
-                weapon.RootObject.SetActive(weapon == equippedWeapon);
+                weapon.SetVisible(weapon == equippedWeapon);
             }
 
             fpscontroller = GetComponent<FirstPersonController>();
@@ -66,15 +70,13 @@ namespace AbyssFirstPersonController
 
         public void TryEquip(int index)
         {
-            // Guard clauses: ignore out-of-range input keys or redundant equip calls.
             if (index < 0 || index >= weapons.Length) return;
             if (weapons[index] == equippedWeapon) return;
 
-            equippedWeapon.RootObject.SetActive(false);
+            equippedWeapon.SetVisible(false);
             equippedWeapon = weapons[index];
-            equippedWeapon.RootObject.SetActive(true);
+            equippedWeapon.SetVisible(true);
 
-            // Notify listeners (such as HUD icons) only after the new weapon state is fully active.
             WeaponChanged?.Invoke(equippedWeapon.Type);
         }
 
@@ -125,6 +127,11 @@ namespace AbyssFirstPersonController
             actionFinished = false;
             CurrentState = States.Idle();
             CurrentState.EnterState();
+        }
+
+        public void ReportChargeFull()
+        {
+            ChargeFull?.Invoke();
         }
 
         private void Fail(string message)

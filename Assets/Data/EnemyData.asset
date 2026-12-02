@@ -15,5 +15,10 @@ MonoBehaviour:
   moveSpeed: 3.5
   detectionRange: 12
   loseTargetRange: 18
-  stoppingDistance: 1.8
+  stoppingDistance: 2.2
   repathInterval: 0.2
+  attackRange: 2.4
+  attackDamage: 10
+  windupTime: 0.92
+  recoveryTime: 1.5
+  strikeRadius: 0.6

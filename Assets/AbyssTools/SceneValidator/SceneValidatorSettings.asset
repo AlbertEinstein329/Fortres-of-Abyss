@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 97590483b18c5254ca61ed04bb7c29c2, type: 3}
+  m_Name: SceneValidatorSettings
+  m_EditorClassIdentifier: AbyssTools.SceneValidator.Editor::AbyssTools.SceneValidator.SceneValidatorSettings
+  ownScriptFolders:
+  - Assets/Scripts
+  optionalFields: []
+  requiredFields:
+  - typeName: PlayerRespawn
+    fieldName: defaultCheckpoint
+  componentCounts:
+  - typeName: AudioListener
+    min: 1
+    max: 1
+  - typeName: EventSystem
+    min: 0
+    max: 1
+  - typeName: PlayerRespawn
+    min: 1
+    max: 1
+  navMeshSnapDistance: 1
+  reachableFromTypes:
+  - PlayerRespawn
+  - CharacterController
+  - NavMeshAgent
+  probeDistance: 0.8
+  maxSafeDrop: 6
+  voidRayLength: 100
+  probeSpacing: 1
+  geometryMask:
+    serializedVersion: 2
+    m_Bits: 123
+  maxFallIssues: 40

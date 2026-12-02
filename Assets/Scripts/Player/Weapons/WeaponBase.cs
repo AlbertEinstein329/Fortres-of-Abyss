@@ -8,7 +8,8 @@ namespace AbyssFirstPersonController
         [SerializeField] protected Animator animator;
         [SerializeField] protected Transform hitOrigin;
         [SerializeField] protected LayerMask enemyMask;
-        [SerializeField] private GameObject rootObject;
+        [SerializeField] private GameObject[] visuals;
+        private bool chargeFullReported;
 
         protected PlayerCombatController combat;
         protected CombatAction currentAction;
@@ -16,13 +17,41 @@ namespace AbyssFirstPersonController
 
         protected static readonly int SpeedHash = Animator.StringToHash("AttackSpeed");
 
-        // Returns the assigned parent container if present; otherwise falls back to this GameObject.
-        public GameObject RootObject => rootObject != null ? rootObject : gameObject;
         public abstract WeaponType Type { get; }
         public virtual bool IsBlocking => false;
+        public virtual float CurrentCharge => 0f;
+
         public virtual void Initialize(PlayerCombatController combat)
         {
             this.combat = combat;
+
+            // Fail-fast without silent fallback: never disable the logic GameObject by mistake.
+            if (visuals == null || visuals.Length == 0)
+            {
+                Debug.LogError($"{name} needs at least one GameObject assigned in visuals.", this);
+                return;
+            }
+
+            foreach (GameObject visual in visuals)
+            {
+                if (visual == null)
+                {
+                    Debug.LogError($"{name} has a null slot in the visuals array.", this);
+                }
+            }
+        }
+
+        public void SetVisible(bool visible)
+        {
+            if (visuals == null) return;
+
+            foreach (GameObject visual in visuals)
+            {
+                if (visual != null)
+                {
+                    visual.SetActive(visible);
+                }
+            }
         }
 
         public abstract CombatAction GetAction(CombatSlot slot);
@@ -56,9 +85,21 @@ namespace AbyssFirstPersonController
 
             currentAction = null;
             return true;
-            
         }
 
-    }
+        protected void ResetChargeFull()
+        {
+            chargeFullReported = false;
+        }
 
+        protected void CheckChargeFull(float progress)
+        {
+            if (chargeFullReported) return;
+            if (progress >= 1f)
+            {
+                chargeFullReported = true;
+                combat.ReportChargeFull();
+            }
+        }
+    }
 }

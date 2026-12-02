@@ -11,6 +11,9 @@ namespace AbyssFirstPersonController
 
         [SerializeField] private EnemyData data;
         [SerializeField] private Renderer bodyRenderer;
+        [SerializeField] private Transform strikePoint;
+        [SerializeField] private LayerMask targetMask;
+        [SerializeField] private EnemyAnimationEvents animationEvents;
 
         private NavMeshAgent agent;
         private Health health;
@@ -20,12 +23,15 @@ namespace AbyssFirstPersonController
         private AttackPhase attackPhase;
         private float nextRepathTime;
         private float distance;
+        private float attackStartTime;
         private float phaseEndTime;
         private Color baseColor;
-        public event Action KilledTarget;
         private float damageMultiplier = 1f;
 
-        private float WindupProgress => 1f - (phaseEndTime - Time.time) / data.windupTime;
+        public event Action KilledTarget;
+        public event Action AttackStarted;
+
+        private float WindupProgress => (Time.time - attackStartTime) / data.windupTime;
         public void ScaleDamage(float multiplier) => damageMultiplier *= multiplier;
 
         private void Awake()
@@ -43,6 +49,8 @@ namespace AbyssFirstPersonController
             if (target == null) { Fail("EnemyController could not find the player."); return; }
             if (bodyRenderer == null) { Fail("EnemyController needs a Renderer component."); return; }
             if (targetHealth == null) { Fail("Player needs a Health component."); return; }
+            if (strikePoint == null) { Fail("EnemyController needs a strikePoint Transform."); return; }
+            if (animationEvents == null) { Fail("EnemyController needs an EnemyAnimationEvents reference."); return; }
 
             agent.speed = data.moveSpeed;
             agent.stoppingDistance = data.stoppingDistance;
@@ -85,11 +93,13 @@ namespace AbyssFirstPersonController
         private void OnEnable()
         {
             if (health != null) health.Died += OnDied;
+            if (animationEvents != null) animationEvents.StrikeFrame += OnStrikeFrame;
         }
 
         private void OnDisable()
         {
             if (health != null) health.Died -= OnDied;
+            if (animationEvents != null) animationEvents.StrikeFrame -= OnStrikeFrame;
         }
 
         private void OnDied()
@@ -135,25 +145,40 @@ namespace AbyssFirstPersonController
         {
             state = State.Attack;
             attackPhase = AttackPhase.Windup;
-            phaseEndTime = Time.time + data.windupTime;
+            attackStartTime = Time.time;
+            phaseEndTime = Time.time + data.windupTime + 0.5f;
             agent.ResetPath();
+
+            AttackStarted?.Invoke();
         }
 
         private void UpdateAttack()
         {
             FaceTarget();
 
-            if (Time.time < phaseEndTime)
+            if (attackPhase == AttackPhase.Windup)
             {
-                if (attackPhase == AttackPhase.Windup)
+                ShowTelegraph(WindupProgress);
+
+                if (Time.time > phaseEndTime)
                 {
-                    ShowTelegraph(WindupProgress);
+                    Debug.LogWarning("Strike event did not arrive; check the attack clip.", this);
+                    BeginRecovery();
                 }
                 return;
             }
 
-            if (attackPhase == AttackPhase.Windup) BeginRecovery();
-            else EndAttack();
+            if (Time.time >= phaseEndTime)
+            {
+                EndAttack();
+            }
+        }
+
+        private void OnStrikeFrame()
+        {
+            if (state != State.Attack || attackPhase != AttackPhase.Windup) return;
+
+            BeginRecovery();
         }
 
         private void BeginRecovery()
@@ -166,12 +191,15 @@ namespace AbyssFirstPersonController
 
         private bool IsTargetInStrikeZone()
         {
-            if (distance > data.attackRange) return false;
-
-            Vector3 direction = target.position - transform.position;
-            direction.y = 0f;
-
-            return Vector3.Angle(transform.forward, direction) <= data.attackHalfAngle;
+            Collider[] hits = Physics.OverlapSphere(strikePoint.position, data.strikeRadius, targetMask);
+            foreach (Collider hit in hits)
+            {
+                if (hit.GetComponentInParent<Health>() == targetHealth)
+                {
+                    return true;
+                }
+            }
+            return false;
         }
 
         private void Strike()
@@ -224,8 +252,11 @@ namespace AbyssFirstPersonController
             Gizmos.color = Color.gray;
             Gizmos.DrawWireSphere(transform.position, data.loseTargetRange);
 
-            Gizmos.color = Color.red;
-            Gizmos.DrawWireSphere(transform.position, data.attackRange);
+            if (strikePoint != null)
+            {
+                Gizmos.color = Color.red;
+                Gizmos.DrawWireSphere(strikePoint.position, data.strikeRadius);
+            }
         }
     }
 }

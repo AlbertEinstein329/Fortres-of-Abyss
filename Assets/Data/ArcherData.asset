@@ -19,6 +19,6 @@ MonoBehaviour:
   repathInterval: 0.2
   attackRange: 12
   attackDamage: 10
-  windupTime: 1.5
+  windupTime: 1.54
   recoveryTime: 1.5
-  attackHalfAngle: 60
+  strikeRadius: 0.8

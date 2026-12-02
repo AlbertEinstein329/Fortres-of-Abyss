@@ -9,41 +9,29 @@ namespace AbyssFirstPersonController
         [SerializeField] private CombatAction chargedShotAction;
 
         [Header("Draw Pose")]
-        [SerializeField] private Transform bowModel;
-        [SerializeField] private Vector3 drawOffset = new Vector3(0f, 0f, -0.15f);
         [SerializeField, Min(0.01f)] private float fullDrawTime = 1f;
         [SerializeField, Range(0f, 1f)] private float minDrawDamageMultiplier = 0.25f;
-        [SerializeField] private float drawPoseSpeed = 4f;
-        [SerializeField] private float releasePoseSpeed = 12f;
+        [SerializeField] private Animator bowAnimator;
 
+        private static readonly int DrawRatioHash = Animator.StringToHash("DrawRatio");
+        private static readonly int DrawingHash = Animator.StringToHash("Drawing");
+        private static readonly int ReleaseHash = Animator.StringToHash("Release");
 
         private bool isConfigured;
-        private Vector3 restPosition;
         private float drawStartTime;
-        private float shownPose;
         private float DrawRatio => Mathf.Clamp01((Time.time - drawStartTime) / fullDrawTime);
         public override WeaponType Type => WeaponType.Bow;
+        public override float CurrentCharge => currentAction != null ? DrawRatio : 0f;
 
         public override void Initialize(PlayerCombatController combat)
         {
             base.Initialize(combat);
 
-            isConfigured = hitOrigin != null && bowModel != null;
-            if (isConfigured)
-            {
-                restPosition = bowModel.localPosition;
-            }
-            else
-            {
-                if (hitOrigin == null)
-                {
-                    Debug.LogError("BowWeapon needs hitOrigin: an unrotated empty child of the camera.", this);
-                }
-                if (bowModel == null)
-                {
-                    Debug.LogError("BowWeapon needs bowModel", this);
-                }
-            }
+            if (hitOrigin == null) Debug.LogError("BowWeapon needs a hitOrigin Transform.", this);
+            if (animator == null) Debug.LogError("BowWeapon needs an Animator reference.", this);
+            if (bowAnimator == null) Debug.LogError("BowWeapon needs a bowAnimator reference.", this);
+
+            isConfigured = hitOrigin != null && animator != null && bowAnimator != null;
         }
 
         public override CombatAction GetAction(CombatSlot slot)
@@ -64,19 +52,21 @@ namespace AbyssFirstPersonController
 
         public override void BeginAction(CombatAction action, LocomotionContext context)
         {
+            ResetChargeFull();
             currentAction = action;
             drawStartTime = Time.time;
+            SetDrawRatio(0f);
+            SetDrawing(true);
         }
 
         private void Update()
         {
-            if (!isConfigured) return;
+            // Only update DrawRatio while actively drawing so this always-active weapon
+            // does not overwrite Animator parameters when another weapon is equipped.
+            if (!isConfigured || currentAction == null) return;
 
-            float targetPose = currentAction != null ? DrawRatio : 0f;
-            float speed = targetPose > shownPose ? drawPoseSpeed : releasePoseSpeed;
-            shownPose = Mathf.MoveTowards(shownPose, targetPose, speed * Time.deltaTime);
-
-            bowModel.localPosition = Vector3.Lerp(restPosition, restPosition + drawOffset, shownPose);
+            SetDrawRatio(DrawRatio);
+            CheckChargeFull(DrawRatio);
         }
 
         public override ActionStatus Tick(ICombatInputManager input)
@@ -92,7 +82,6 @@ namespace AbyssFirstPersonController
             return ActionStatus.Running;
         }
 
-
         private ActionStatus FireArrow()
         {
             LocomotionContext fireContext = combat.fpscontroller.currentLocomotionContext;
@@ -104,6 +93,8 @@ namespace AbyssFirstPersonController
                 combat.ReportHit(new HitReport(currentAction, fireContext, new[] { result }, Type, chargeRatio));
             }
 
+            TriggerRelease();
+            SetDrawing(false);
             currentAction = null;
             return ActionStatus.Finished;
         }
@@ -116,8 +107,34 @@ namespace AbyssFirstPersonController
 
         private ActionStatus CancelDraw()
         {
+            SetDrawing(false);
             currentAction = null;
             return ActionStatus.Cancelled;
+        }
+
+        private void SetDrawing(bool drawing)
+        {
+            if (drawing)
+            {
+                // Clear any stale Release trigger before entering the draw state on both Animators.
+                animator.ResetTrigger(ReleaseHash);
+                bowAnimator.ResetTrigger(ReleaseHash);
+            }
+
+            animator.SetBool(DrawingHash, drawing);
+            bowAnimator.SetBool(DrawingHash, drawing);
+        }
+
+        private void SetDrawRatio(float ratio)
+        {
+            animator.SetFloat(DrawRatioHash, ratio);
+            bowAnimator.SetFloat(DrawRatioHash, ratio);
+        }
+
+        private void TriggerRelease()
+        {
+            animator.SetTrigger(ReleaseHash);
+            bowAnimator.SetTrigger(ReleaseHash);
         }
 
         private bool TryShoot(out IDamageable target)
@@ -147,8 +164,13 @@ namespace AbyssFirstPersonController
         {
             if (reason == InterruptReason.Dash) return false;
 
-            return base.TryInterrupt(reason);
-        }
+            bool interrupted = base.TryInterrupt(reason);
+            if (interrupted)
+            {
+                SetDrawing(false);
+            }
 
+            return interrupted;
+        }
     }
 }
