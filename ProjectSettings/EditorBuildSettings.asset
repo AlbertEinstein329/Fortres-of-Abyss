@@ -5,9 +5,9 @@ EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Scenes:
-  - enabled: 0
-    path: Assets/Scenes/DevelopScene.unity
-    guid: 99c9720ab356a0642a771bea13969a05
+  - enabled: 1
+    path: Assets/Scenes/MainMenu.unity
+    guid: 6868d64e53d0e504295efecd007634ff
   - enabled: 1
     path: Assets/Scenes/FirstFloorMine.unity
     guid: fb195acfb8a409a4ab0abb38f5af3e02

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: EnemyData
   m_EditorClassIdentifier: Assembly-CSharp::EnemyData
   moveSpeed: 3.5
-  detectionRange: 12
+  detectionRange: 16
   loseTargetRange: 18
   stoppingDistance: 2.2
   repathInterval: 0.2

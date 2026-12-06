@@ -243,6 +243,7 @@ GameObject:
   - component: {fileID: 2448403699802889515}
   - component: {fileID: 8204601937374201022}
   - component: {fileID: 9139907056883225915}
+  - component: {fileID: 5614334295573764896}
   m_Layer: 3
   m_Name: MeleeEnemy
   m_TagString: Enemy
@@ -399,6 +400,24 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AbyssFirstPersonController.EnemyAnimator
   animator: {fileID: 5196530512628725050}
   speedDampTime: 0.1
+--- !u!114 &5614334295573764896
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6943868456742135414}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 060d74b5e7794c140995273d7d1fede9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AbyssFirstPersonController.EnemyHitReaction
+  hitParticlesPrefab: {fileID: 3381039008954467372, guid: f2b1c2476e60d3d46bfe64d59513fc07, type: 3}
+  audioSource: {fileID: 0}
+  hurtClip: {fileID: 8300000, guid: 43fc9f329963f4a47a307867064a8673, type: 3}
+  particleOffset: {x: 0, y: 0.6, z: 0}
+  knockbackSpeed: 4
+  knockbackDecay: 20
 --- !u!1001 &1835037979919648939
 PrefabInstance:
   m_ObjectHideFlags: 0
