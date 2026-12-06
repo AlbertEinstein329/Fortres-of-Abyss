@@ -4,5 +4,6 @@
   <Project Path="Assembly-CSharp-Editor.csproj" />
   <Project Path="AbyssTools.ColliderFitter.Editor.csproj" />
   <Project Path="AbyssTools.EdgeSnap.Editor.csproj" />
+  <Project Path="AbyssTools.AnimationTools.Editor.csproj" />
   <Project Path="AbyssTools.WeaponSocketAdjuster.Editor.csproj" />
 </Solution>

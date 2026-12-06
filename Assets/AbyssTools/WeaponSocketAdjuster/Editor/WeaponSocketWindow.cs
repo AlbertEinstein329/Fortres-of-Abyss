@@ -26,9 +26,26 @@ namespace AbyssTools.WeaponSocketAdjuster
         [SerializeField] private Transform customBone;
         [SerializeField] private string socketName = "WeaponSocket_R";
 
-        // Weapon
-        [SerializeField] private GameObject weaponPrefab;
+        // Weapons: a list, so several can be compared in the same socket.
+        [SerializeField] private List<GameObject> weapons = new List<GameObject>();
+        [SerializeField] private int weaponIndex;
         [SerializeField] private bool previewOnly = true;
+
+        // Presets
+        [SerializeField] private WeaponGripPreset preset;
+
+        // Copy to other characters
+        [SerializeField] private bool copyPermanentWeapons = true;
+
+        private GameObject weaponPrefab
+        {
+            get
+            {
+                if (weapons == null || weapons.Count == 0) return null;
+                weaponIndex = Mathf.Clamp(weaponIndex, 0, weapons.Count - 1);
+                return weapons[weaponIndex];
+            }
+        }
 
         // Animation
         [SerializeField] private AnimationClip clip;
@@ -60,8 +77,47 @@ namespace AbyssTools.WeaponSocketAdjuster
         {
             SceneView.duringSceneGui += OnSceneGUI;
             EditorApplication.update += Tick;
-            if (animator == null && Selection.activeGameObject != null)
-                animator = Selection.activeGameObject.GetComponentInParent<Animator>();
+
+            // Reopening the window: pick up the character and, if possible, the socket that is selected.
+            GameObject selected = Selection.activeGameObject;
+            if (animator == null && selected != null)
+                animator = selected.GetComponentInParent<Animator>();
+            if (animator != null && selected != null && WeaponSocketUtility.FindSockets(animator.transform).Contains(selected.transform))
+                UseSocket(selected.transform);
+            else
+                AutoPickSocket();
+        }
+
+        /// <summary>Points the window at an existing socket: its parent becomes the bone, its name the socket name.</summary>
+        private void UseSocket(Transform socket)
+        {
+            if (socket == null || socket.parent == null) return;
+            Transform bone = socket.parent;
+            socketName = socket.name;
+
+            int humanIndex = -1;
+            if (animator != null && animator.isHuman)
+                humanIndex = System.Array.FindIndex(CommonBones, b => animator.GetBoneTransform(b) == bone);
+
+            if (humanIndex >= 0)
+            {
+                useCustomBone = false;
+                humanBoneIndex = humanIndex;
+            }
+            else
+            {
+                useCustomBone = true;
+                customBone = bone;
+            }
+            status = $"Editing existing socket '{socket.name}' on '{bone.name}'.";
+        }
+
+        /// <summary>If the current bone/name finds nothing but the character already has sockets, use the first one.</summary>
+        private void AutoPickSocket()
+        {
+            if (animator == null || Socket != null) return;
+            List<Transform> sockets = WeaponSocketUtility.FindSockets(animator.transform);
+            if (sockets.Count > 0) UseSocket(sockets[0]);
         }
 
         private void OnDisable()
@@ -82,9 +138,11 @@ namespace AbyssTools.WeaponSocketAdjuster
             {
                 DrawBone();
                 DrawSocket();
+                DrawPresets();
                 DrawWeapon();
                 DrawAnimation();
                 DrawSave();
+                DrawCopy();
             }
             if (!string.IsNullOrEmpty(status)) EditorGUILayout.HelpBox(status, MessageType.Info);
             EditorGUILayout.EndScrollView();
@@ -123,6 +181,7 @@ namespace AbyssTools.WeaponSocketAdjuster
             clip = null;
             time = 0f;
             status = "";
+            AutoPickSocket();
         }
 
         // ---------- 2. Bone ----------
@@ -173,6 +232,7 @@ namespace AbyssTools.WeaponSocketAdjuster
         private void DrawSocket()
         {
             Header("3. Socket (empty object that holds the weapon)");
+            DrawExistingSockets();
             socketName = EditorGUILayout.TextField("Socket name", socketName);
 
             Transform bone = Bone;
@@ -181,7 +241,7 @@ namespace AbyssTools.WeaponSocketAdjuster
             Transform socket = Socket;
             if (socket == null)
             {
-                if (GUILayout.Button("Create socket in " + bone.name))
+                if (GUILayout.Button("Create new socket in " + bone.name))
                 {
                     WeaponSocketUtility.CreateSocket(bone, socketName);
                     status = "Socket created. Now attach a weapon.";
@@ -202,6 +262,7 @@ namespace AbyssTools.WeaponSocketAdjuster
             }
 
             handleMode = (HandleMode)GUILayout.Toolbar((int)handleMode, new[] { "Move", "Rotate", "No handle" });
+            DrawRotationShortcuts(socket);
 
             using (new EditorGUILayout.HorizontalScope())
             {
@@ -226,6 +287,137 @@ namespace AbyssTools.WeaponSocketAdjuster
             }
         }
 
+        /// <summary>
+        /// Weapons from packs often come lying down or pointing backwards: these buttons turn the socket
+        /// 90° around its own axes (red X, green Y, blue Z in the Scene view).
+        /// </summary>
+        private void DrawRotationShortcuts(Transform socket)
+        {
+            string[] axes = { "X", "Y", "Z" };
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                EditorGUILayout.LabelField(new GUIContent("Turn 90°", "Rotate the socket around its own axes: red X, green Y, blue Z."), GUILayout.Width(EditorGUIUtility.labelWidth - 4));
+                for (int a = 0; a < 3; a++)
+                {
+                    if (GUILayout.Button(axes[a] + " -", EditorStyles.miniButtonLeft)) WeaponSocketUtility.RotateLocal(socket, a, -90f);
+                    if (GUILayout.Button(axes[a] + " +", EditorStyles.miniButtonRight)) WeaponSocketUtility.RotateLocal(socket, a, 90f);
+                }
+            }
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                GUILayout.Space(EditorGUIUtility.labelWidth);
+                if (GUILayout.Button(new GUIContent("Snap to 15°", "Round the rotation to the nearest 15°."), EditorStyles.miniButton)) WeaponSocketUtility.SnapRotation(socket, 15f);
+                if (GUILayout.Button(new GUIContent("Flip 180° (Y)", "The weapon points backwards: turn it around."), EditorStyles.miniButton)) WeaponSocketUtility.RotateLocal(socket, 1, 180f);
+                if (GUILayout.Button(new GUIContent("Align with bone", "Rotation back to the bone's own axes."), EditorStyles.miniButton))
+                {
+                    Undo.RecordObject(socket, "Align weapon socket");
+                    socket.localRotation = Quaternion.identity;
+                }
+            }
+        }
+
+        // ---------- Presets ----------
+
+        private void DrawPresets()
+        {
+            Transform socket = Socket;
+            if (socket == null) return;
+
+            Header("Grip presets");
+            var presets = AssetDatabase.FindAssets("t:" + nameof(WeaponGripPreset))
+                .Select(g => AssetDatabase.LoadAssetAtPath<WeaponGripPreset>(AssetDatabase.GUIDToAssetPath(g)))
+                .Where(p => p != null).OrderBy(p => p.name).ToList();
+
+            if (presets.Count > 0)
+            {
+                int index = presets.IndexOf(preset);
+                int picked = EditorGUILayout.Popup(new GUIContent("Saved presets", "Every grip preset in the project."), index, presets.Select(p => $"{p.name}  ({p.grip.BoneLabel})").ToArray());
+                if (picked != index && picked >= 0) preset = presets[picked];
+            }
+            preset = (WeaponGripPreset)EditorGUILayout.ObjectField("Preset", preset, typeof(WeaponGripPreset), false);
+
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                using (new EditorGUI.DisabledScope(preset == null))
+                {
+                    if (GUILayout.Button(new GUIContent("Apply", "Put this grip on the current character (same bone, offset and rotation).")))
+                        ApplyPreset(preset);
+                    if (GUILayout.Button(new GUIContent("Overwrite", "Save the current socket into the selected preset.")) &&
+                        EditorUtility.DisplayDialog("Grip preset", $"Overwrite '{preset.name}' with the current socket?", "Overwrite", "Cancel"))
+                    {
+                        Undo.RecordObject(preset, "Overwrite grip preset");
+                        preset.grip = WeaponSocketUtility.CaptureGrip(animator, socket);
+                        if (weaponPrefab != null) preset.weapon = weaponPrefab;
+                        EditorUtility.SetDirty(preset);
+                        AssetDatabase.SaveAssets();
+                        status = $"Preset '{preset.name}' updated.";
+                    }
+                }
+                if (GUILayout.Button(new GUIContent("Save as new...", "Create a preset asset from the current socket.")))
+                    SaveNewPreset(socket);
+            }
+        }
+
+        private void ApplyPreset(WeaponGripPreset p)
+        {
+            Transform socket = WeaponSocketUtility.ApplyGrip(animator.gameObject, p.grip, useUndo: true);
+            if (socket == null)
+            {
+                status = $"This character has no bone '{p.grip.BoneLabel}'. The preset was made for another rig.";
+                return;
+            }
+            UseSocket(socket);
+            if (p.weapon != null)
+            {
+                if (!weapons.Contains(p.weapon)) weapons.Add(p.weapon);
+                weaponIndex = weapons.IndexOf(p.weapon);
+                WeaponSocketUtility.AttachWeapon(socket, p.weapon, previewOnly: true);
+            }
+            status = $"Preset '{p.name}' applied to {animator.name} ({socket.parent.name} / {socket.name}).";
+        }
+
+        private void SaveNewPreset(Transform socket)
+        {
+            string suggested = weaponPrefab != null ? weaponPrefab.name + "_Grip" : socket.name + "_Grip";
+            string path = EditorUtility.SaveFilePanelInProject("Save grip preset", suggested, "asset", "Where to save the grip preset?", "Assets/AbyssTools/WeaponSocketAdjuster");
+            if (string.IsNullOrEmpty(path)) return;
+
+            var asset = CreateInstance<WeaponGripPreset>();
+            asset.grip = WeaponSocketUtility.CaptureGrip(animator, socket);
+            asset.weapon = weaponPrefab;
+            AssetDatabase.CreateAsset(asset, path);
+            AssetDatabase.SaveAssets();
+            preset = asset;
+            status = $"Preset saved: {path}";
+        }
+
+        /// <summary>Lists the sockets the character already has, so they can be edited again instead of recreated.</summary>
+        private void DrawExistingSockets()
+        {
+            List<Transform> sockets = WeaponSocketUtility.FindSockets(animator.transform);
+            if (sockets.Count == 0)
+            {
+                EditorGUILayout.HelpBox("This character has no sockets yet. Create one below.", MessageType.None);
+                return;
+            }
+
+            Transform current = Socket;
+            string[] labels = sockets.Select(s => $"{s.parent.name} / {s.name}").ToArray();
+            int index = sockets.IndexOf(current);
+
+            EditorGUI.BeginChangeCheck();
+            int picked = EditorGUILayout.Popup(new GUIContent("Existing sockets", "Sockets already in this character. Pick one to edit it."), index, labels);
+            if (EditorGUI.EndChangeCheck() && picked >= 0) UseSocket(sockets[picked]);
+
+            GameObject selected = Selection.activeGameObject;
+            if (selected != null && selected.transform != current && sockets.Contains(selected.transform) &&
+                GUILayout.Button("Use selected socket: " + selected.name))
+                UseSocket(selected.transform);
+
+            if (current == null)
+                EditorGUILayout.HelpBox("The bone and name below don't match any socket. Pick one above, or create a new one.", MessageType.None);
+        }
+
         // ---------- 4. Weapon ----------
 
         private void DrawWeapon()
@@ -233,8 +425,14 @@ namespace AbyssTools.WeaponSocketAdjuster
             Transform socket = Socket;
             if (socket == null) return;
 
-            Header("4. Weapon");
-            weaponPrefab = (GameObject)EditorGUILayout.ObjectField("Weapon prefab", weaponPrefab, typeof(GameObject), false);
+            Header("4. Weapons (compare several in the same socket)");
+            var so = new SerializedObject(this);
+            EditorGUI.BeginChangeCheck();
+            EditorGUILayout.PropertyField(so.FindProperty(nameof(weapons)), new GUIContent("Weapon prefabs", "Add every weapon this socket should hold, then switch between them."), true);
+            if (EditorGUI.EndChangeCheck()) so.ApplyModifiedProperties();
+
+            DrawWeaponSwitcher(socket);
+
             previewOnly = EditorGUILayout.ToggleLeft(new GUIContent("Preview only (not saved)",
                 "On: the weapon is only shown to adjust the socket. Off: the weapon becomes part of the character."), previewOnly);
 
@@ -261,6 +459,97 @@ namespace AbyssTools.WeaponSocketAdjuster
                 {
                     EditorGUILayout.HelpBox($"'{child.name}': its pivot is {offset:0.00} m from its center. If the pivot is not in the grip, the weapon will rotate around the wrong point. Fix: put the model inside an empty object and move it until the grip is at (0, 0, 0).", MessageType.Warning);
                 }
+            }
+        }
+
+        /// <summary>
+        /// One button per weapon, plus previous/next: shows that weapon as a preview in the socket.
+        /// Useful to check that one grip works for a spear, a sword and an axe, or to see which needs its own preset.
+        /// </summary>
+        private void DrawWeaponSwitcher(Transform socket)
+        {
+            List<GameObject> valid = weapons.Where(w => w != null).ToList();
+            if (valid.Count < 2) return;
+
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                if (GUILayout.Button("◀", GUILayout.Width(28))) ShowWeapon(socket, (weaponIndex - 1 + weapons.Count) % weapons.Count);
+                EditorGUILayout.LabelField($"{weaponIndex + 1} / {weapons.Count}: {(weaponPrefab != null ? weaponPrefab.name : "(empty)")}", EditorStyles.centeredGreyMiniLabel);
+                if (GUILayout.Button("▶", GUILayout.Width(28))) ShowWeapon(socket, (weaponIndex + 1) % weapons.Count);
+            }
+
+            // A wrapping row of buttons, one per weapon.
+            float width = 0f, maxWidth = position.width - 30f;
+            EditorGUILayout.BeginHorizontal();
+            for (int i = 0; i < weapons.Count; i++)
+            {
+                if (weapons[i] == null) continue;
+                var content = new GUIContent(weapons[i].name);
+                float w = EditorStyles.miniButton.CalcSize(content).x + 4f;
+                if (width + w > maxWidth && width > 0f)
+                {
+                    EditorGUILayout.EndHorizontal();
+                    EditorGUILayout.BeginHorizontal();
+                    width = 0f;
+                }
+                bool current = i == weaponIndex;
+                if (GUILayout.Toggle(current, content, EditorStyles.miniButton) && !current) ShowWeapon(socket, i);
+                width += w;
+            }
+            EditorGUILayout.EndHorizontal();
+        }
+
+        private void ShowWeapon(Transform socket, int index)
+        {
+            weaponIndex = index;
+            if (weaponPrefab == null) return;
+            WeaponSocketUtility.AttachWeapon(socket, weaponPrefab, previewOnly: true);
+            status = $"Showing {weaponPrefab.name}.";
+        }
+
+        // ---------- 7. Copy to other characters ----------
+
+        /// <summary>
+        /// Copies the current socket (bone, offset, rotation) to other characters with the same rig:
+        /// select them in the Hierarchy (scene instances) or in the Project (prefabs) and press the button.
+        /// </summary>
+        private void DrawCopy()
+        {
+            Transform socket = Socket;
+            if (socket == null) return;
+
+            Header("7. Copy this socket to other characters");
+            GameObject[] targets = Selection.gameObjects
+                .Where(g => g != animator.gameObject && !(g.transform.IsChildOf(animator.transform) && !EditorUtility.IsPersistent(g)))
+                .Select(g => EditorUtility.IsPersistent(g) ? g : (PrefabUtility.GetOutermostPrefabInstanceRoot(g) ?? g.transform.root.gameObject))
+                .Where(g => g != animator.gameObject && g.GetComponentInChildren<Animator>(true) != null) // only characters, not weapons
+                .Distinct()
+                .ToArray();
+
+            GameObject[] permanent = WeaponSocketUtility.PermanentWeaponPrefabs(socket);
+            if (permanent.Length > 0)
+                copyPermanentWeapons = EditorGUILayout.ToggleLeft($"Also copy the weapons attached to it ({string.Join(", ", permanent.Select(p => p.name))})", copyPermanentWeapons);
+
+            if (targets.Length == 0)
+            {
+                EditorGUILayout.HelpBox("Select the other characters: in the Hierarchy (instances, with Ctrl+Z) or in the Project (prefabs, saved to disk). They need the same rig, or at least a bone with the same name.", MessageType.None);
+                return;
+            }
+
+            int prefabs = targets.Count(EditorUtility.IsPersistent);
+            EditorGUILayout.LabelField("Targets", $"{targets.Length - prefabs} in the scene, {prefabs} prefab(s)");
+            if (GUILayout.Button($"Copy '{socket.name}' to {targets.Length} character(s)"))
+            {
+                if (prefabs > 0 && !EditorUtility.DisplayDialog("Copy socket",
+                        $"{prefabs} prefab asset(s) will be changed on disk (no Ctrl+Z). Continue?", "Copy", "Cancel"))
+                    return;
+
+                Undo.SetCurrentGroupName("Copy weapon socket");
+                int group = Undo.GetCurrentGroup();
+                GripData grip = WeaponSocketUtility.CaptureGrip(animator, socket);
+                List<string> report = WeaponSocketUtility.CopyGripTo(targets, grip, copyPermanentWeapons ? permanent : null);
+                Undo.CollapseUndoOperations(group);
+                status = string.Join("\n", report);
             }
         }
 
