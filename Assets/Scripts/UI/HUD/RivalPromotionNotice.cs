@@ -34,7 +34,7 @@ namespace AbyssFirstPersonController
 
         private void OnPromoted(RivalRank rank)
         {
-            label.text = $"The goblin who killed you was promoted.\n{rank.DisplayName} · Level {rank.Level}";
+            label.text = $"The goblin who killed you leveled up.\n{rank.DisplayName} · Level {rank.Level}";
             panel.SetActive(true);
             hideTime = Time.time + displayTime;
         }

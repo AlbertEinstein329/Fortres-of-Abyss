@@ -20,5 +20,6 @@ MonoBehaviour:
   attackRange: 3.2
   attackDamage: 15
   windupTime: 0.8
+  turnUntilWindup: 0.5
   recoveryTime: 1.2
   strikeRadius: 1.1

@@ -16,6 +16,7 @@ namespace AbyssFirstPersonController
         [Min(0.5f)] public float attackRange = 2.2f;
         [Min(0f)] public float attackDamage = 10f;
         [Min(0.05f)] public float windupTime = 0.6f;
+        [Range(0f, 1f)] public float turnUntilWindup = 0.6f;
         [Min(0.05f)] public float recoveryTime = 1.0f;
         [Min(0.1f)] public float strikeRadius = 0.8f;
 

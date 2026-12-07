@@ -98,7 +98,6 @@ namespace AbyssFirstPersonController
         {
             state = State.Dead;
             aimLine.enabled = false;
-            gameObject.SetActive(false);
         }
 
         private void OnReleaseFrame()

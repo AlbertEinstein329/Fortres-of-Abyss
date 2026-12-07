@@ -1,12 +1,13 @@
 namespace AbyssFirstPersonController
 {
+    using System;
     using System.Collections;
     using UnityEngine;
 
     public class PlayerRespawn : MonoBehaviour
     {
         [SerializeField] private Transform defaultCheckpoint;
-        [SerializeField, Min(0f)] private float respawnDelay = 3f;
+        [SerializeField, Min(0f)] private float respawnDelay = 5f;
 
         private Health health;
         private Stamina stamina;
@@ -14,6 +15,8 @@ namespace AbyssFirstPersonController
         private PlayerCombatController combat;
         private CharacterController characterController;
         private Transform currentCheckpoint;
+
+        public event Action Respawned;
 
         private void Awake()
         {
@@ -55,6 +58,7 @@ namespace AbyssFirstPersonController
             stamina.Restore();
             movement.ResetForRespawn();
             combat.ResetForRespawn();
+            Respawned?.Invoke();
 
             movement.enabled = true;
             combat.enabled = true;
