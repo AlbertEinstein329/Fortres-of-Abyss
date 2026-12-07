@@ -1856,6 +1856,10 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5327149241268618178, guid: c82236c16aae9d34fbd437f8dea6e2c9, type: 3}
+      propertyPath: respawnDelay
+      value: 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 5327149241268618178, guid: c82236c16aae9d34fbd437f8dea6e2c9, type: 3}
       propertyPath: defaultCheckpoint
       value: 
       objectReference: {fileID: 1422664281}
@@ -1922,6 +1926,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 9156347144040445547, guid: c82236c16aae9d34fbd437f8dea6e2c9, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1573458339}
+    - targetCorrespondingSourceObject: {fileID: 9156347144040445547, guid: c82236c16aae9d34fbd437f8dea6e2c9, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1573458347}
   m_SourcePrefab: {fileID: 100100000, guid: c82236c16aae9d34fbd437f8dea6e2c9, type: 3}
 --- !u!114 &83739331 stripped
 MonoBehaviour:
@@ -3605,6 +3612,11 @@ PrefabInstance:
 Transform:
   m_CorrespondingSourceObject: {fileID: 4061327767728906, guid: d4b56e6809c4abd4a94ed45b71dfeefd, type: 3}
   m_PrefabInstance: {fileID: 1968554930}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &158873291 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 9156347143994207885, guid: c82236c16aae9d34fbd437f8dea6e2c9, type: 3}
+  m_PrefabInstance: {fileID: 83739330}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &161000654
 GameObject:
@@ -24372,6 +24384,11 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1.8229661, y: 1.8458307, z: 7.3833227}
   m_Center: {x: -0.16628599, y: 0.8000005, z: 0.00000333786}
+--- !u!4 &1017844028 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 9156347144824098802, guid: c82236c16aae9d34fbd437f8dea6e2c9, type: 3}
+  m_PrefabInstance: {fileID: 83739330}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &1019669464 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4721388546334484, guid: d4b56e6809c4abd4a94ed45b71dfeefd, type: 3}
@@ -31731,6 +31748,11 @@ Transform:
 Transform:
   m_CorrespondingSourceObject: {fileID: 4147496002107910, guid: d4b56e6809c4abd4a94ed45b71dfeefd, type: 3}
   m_PrefabInstance: {fileID: 351307780}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1260679718 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 820449534870218350, guid: c82236c16aae9d34fbd437f8dea6e2c9, type: 3}
+  m_PrefabInstance: {fileID: 83739330}
   m_PrefabAsset: {fileID: 0}
 --- !u!4 &1261318952 stripped
 Transform:
@@ -40032,6 +40054,26 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8c6f7e6609eb64643a272bfaf73de153, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AbyssFirstPersonController.HitStop
+--- !u!114 &1573458347
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 83739333}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22c4c694a9c2ea245a07db347d7bca75, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AbyssFirstPersonController.PlayerDeathCamera
+  cameraParent: {fileID: 1017844028}
+  playerCamera: {fileID: 158873291}
+  hideWhileDead:
+  - {fileID: 1260679718}
+  fallDuration: 0.6
+  groundHeight: 0.25
+  deathRoll: 25
+  lookHeight: 1.2
 --- !u!1 &1574176249
 GameObject:
   m_ObjectHideFlags: 0

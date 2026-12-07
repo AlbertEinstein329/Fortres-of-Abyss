@@ -298,11 +298,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 7d58dd8d9be70844ea75845156e4179d, type: 3}
---- !u!1 &355234678501624867 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 7d58dd8d9be70844ea75845156e4179d, type: 3}
-  m_PrefabInstance: {fileID: 589802085532332402}
-  m_PrefabAsset: {fileID: 0}
 --- !u!4 &1127549871365887641 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 7d58dd8d9be70844ea75845156e4179d, type: 3}
@@ -1735,7 +1730,7 @@ PrefabInstance:
     - target: {fileID: 8904700668046520083, guid: fc691b506f72087499b02f609f674895, type: 3}
       propertyPath: 'hideOnDeath.Array.data[1]'
       value: 
-      objectReference: {fileID: 355234678501624867}
+      objectReference: {fileID: 7789348703697195658}
     - target: {fileID: 9180659406568183440, guid: fc691b506f72087499b02f609f674895, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0.0000000051222684
@@ -1811,10 +1806,10 @@ PrefabInstance:
       addedObject: {fileID: 5478830582291426912}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 6943868456742135414, guid: fc691b506f72087499b02f609f674895, type: 3}
-      insertIndex: -1
+      insertIndex: 2
       addedObject: {fileID: 6556903660991365876}
     - targetCorrespondingSourceObject: {fileID: 6943868456742135414, guid: fc691b506f72087499b02f609f674895, type: 3}
-      insertIndex: -1
+      insertIndex: 3
       addedObject: {fileID: 1446088345733495262}
     - targetCorrespondingSourceObject: {fileID: 6943868456742135414, guid: fc691b506f72087499b02f609f674895, type: 3}
       insertIndex: -1
