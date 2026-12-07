@@ -1840,8 +1840,20 @@ PrefabInstance:
       value: 1.73
       objectReference: {fileID: 0}
     - target: {fileID: 3759209852524453062, guid: c82236c16aae9d34fbd437f8dea6e2c9, type: 3}
+      propertyPath: primaryAction.attackDamage
+      value: 13
+      objectReference: {fileID: 0}
+    - target: {fileID: 3759209852524453062, guid: c82236c16aae9d34fbd437f8dea6e2c9, type: 3}
       propertyPath: primaryAction.attackRadius
       value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 3759209852524453062, guid: c82236c16aae9d34fbd437f8dea6e2c9, type: 3}
+      propertyPath: secondaryAction.attackDamage
+      value: 20
+      objectReference: {fileID: 0}
+    - target: {fileID: 3759209852524453062, guid: c82236c16aae9d34fbd437f8dea6e2c9, type: 3}
+      propertyPath: secondaryAction.allowedContexts
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5327149241268618178, guid: c82236c16aae9d34fbd437f8dea6e2c9, type: 3}
       propertyPath: defaultCheckpoint
@@ -9584,6 +9596,22 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8904700668046520083, guid: fc691b506f72087499b02f609f674895, type: 3}
+      propertyPath: animator
+      value: 
+      objectReference: {fileID: 1239414934}
+    - target: {fileID: 8904700668046520083, guid: fc691b506f72087499b02f609f674895, type: 3}
+      propertyPath: hideOnDeath.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8904700668046520083, guid: fc691b506f72087499b02f609f674895, type: 3}
+      propertyPath: 'hideOnDeath.Array.data[0]'
+      value: 
+      objectReference: {fileID: 403218972}
+    - target: {fileID: 8904700668046520083, guid: fc691b506f72087499b02f609f674895, type: 3}
+      propertyPath: 'hideOnDeath.Array.data[1]'
+      value: 
+      objectReference: {fileID: 403218972}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -9595,6 +9623,11 @@ PrefabInstance:
 --- !u!4 &403218971 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 8130503328231485454, guid: fc691b506f72087499b02f609f674895, type: 3}
+  m_PrefabInstance: {fileID: 403218970}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &403218972 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5681307087863428867, guid: fc691b506f72087499b02f609f674895, type: 3}
   m_PrefabInstance: {fileID: 403218970}
   m_PrefabAsset: {fileID: 0}
 --- !u!4 &404475440 stripped
@@ -9989,6 +10022,11 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1.8229661, y: 1.8458307, z: 7.3833227}
   m_Center: {x: -0.16628599, y: 0.8000005, z: 0.00000333786}
+--- !u!95 &438906716 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 4722267651459998169, guid: 2115b70540079e34ca6c46cf485998c9, type: 3}
+  m_PrefabInstance: {fileID: 6456205573124944088}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &441929559
 GameObject:
   m_ObjectHideFlags: 0
@@ -18472,9 +18510,29 @@ PrefabInstance:
       propertyPath: m_Name
       value: ForemanHealthBarBackground
       objectReference: {fileID: 0}
+    - target: {fileID: 1627344385024510191, guid: ff29a34be2601814b94fc9c3a3320558, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 175.2
+      objectReference: {fileID: 0}
     - target: {fileID: 2186853273882444050, guid: ff29a34be2601814b94fc9c3a3320558, type: 3}
       propertyPath: m_Name
       value: Canvas
+      objectReference: {fileID: 0}
+    - target: {fileID: 2503588787525777332, guid: ff29a34be2601814b94fc9c3a3320558, type: 3}
+      propertyPath: m_fontColor.b
+      value: 0.3160377
+      objectReference: {fileID: 0}
+    - target: {fileID: 2503588787525777332, guid: ff29a34be2601814b94fc9c3a3320558, type: 3}
+      propertyPath: m_fontColor.g
+      value: 0.9017168
+      objectReference: {fileID: 0}
+    - target: {fileID: 2503588787525777332, guid: ff29a34be2601814b94fc9c3a3320558, type: 3}
+      propertyPath: m_fontColor.r
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2503588787525777332, guid: ff29a34be2601814b94fc9c3a3320558, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4283557631
       objectReference: {fileID: 0}
     - target: {fileID: 3414165569466662529, guid: ff29a34be2601814b94fc9c3a3320558, type: 3}
       propertyPath: playerHealth
@@ -18492,6 +18550,10 @@ PrefabInstance:
       propertyPath: audioSource
       value: 
       objectReference: {fileID: 609109408}
+    - target: {fileID: 5249984171897097507, guid: ff29a34be2601814b94fc9c3a3320558, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -123
+      objectReference: {fileID: 0}
     - target: {fileID: 5894711117494407639, guid: ff29a34be2601814b94fc9c3a3320558, type: 3}
       propertyPath: m_AnchorMax.x
       value: 0.5
@@ -18499,6 +18561,10 @@ PrefabInstance:
     - target: {fileID: 5894711117494407639, guid: ff29a34be2601814b94fc9c3a3320558, type: 3}
       propertyPath: m_AnchorMax.y
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6452281455522141152, guid: ff29a34be2601814b94fc9c3a3320558, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6556257476462678339, guid: ff29a34be2601814b94fc9c3a3320558, type: 3}
       propertyPath: mastery
@@ -18536,6 +18602,10 @@ PrefabInstance:
       propertyPath: stamina
       value: 
       objectReference: {fileID: 1573458315}
+    - target: {fileID: 8382623803015071862, guid: ff29a34be2601814b94fc9c3a3320558, type: 3}
+      propertyPath: m_text
+      value: MainMenu
+      objectReference: {fileID: 0}
     - target: {fileID: 8767116242755064748, guid: ff29a34be2601814b94fc9c3a3320558, type: 3}
       propertyPath: m_Pivot.x
       value: 0
@@ -19732,7 +19802,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7149514629768058019, guid: 0298c405928157844a47c7f8deae4e01, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.9256582
+      value: 0.4989996
       objectReference: {fileID: 0}
     - target: {fileID: 7149514629768058019, guid: 0298c405928157844a47c7f8deae4e01, type: 3}
       propertyPath: m_LocalPosition.z
@@ -30444,7 +30514,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6943868456742135414, guid: fc691b506f72087499b02f609f674895, type: 3}
       propertyPath: m_Name
-      value: MeleeEnemy (1)
+      value: MeleeEnemy
       objectReference: {fileID: 0}
     - target: {fileID: 7492630701549367207, guid: fc691b506f72087499b02f609f674895, type: 3}
       propertyPath: m_LocalPosition.y
@@ -31210,6 +31280,11 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.9229156, y: 0.9229156, z: 3.6916623}
   m_Center: {x: -0.061697483, y: 0.23519988, z: 0.00000023841858}
+--- !u!95 &1239414934 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 5196530512628725050, guid: fc691b506f72087499b02f609f674895, type: 3}
+  m_PrefabInstance: {fileID: 403218970}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1239863492
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -31794,15 +31869,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7149514629768058019, guid: 0298c405928157844a47c7f8deae4e01, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -35.16884
+      value: -35.115
       objectReference: {fileID: 0}
     - target: {fileID: 7149514629768058019, guid: 0298c405928157844a47c7f8deae4e01, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.92565775
+      value: 0.44867992
       objectReference: {fileID: 0}
     - target: {fileID: 7149514629768058019, guid: 0298c405928157844a47c7f8deae4e01, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -25.921799
+      value: -26.778
       objectReference: {fileID: 0}
     - target: {fileID: 7149514629768058019, guid: 0298c405928157844a47c7f8deae4e01, type: 3}
       propertyPath: m_LocalRotation.w
@@ -34945,15 +35020,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7149514629768058019, guid: 0298c405928157844a47c7f8deae4e01, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -35.002304
+      value: -35.09
       objectReference: {fileID: 0}
     - target: {fileID: 7149514629768058019, guid: 0298c405928157844a47c7f8deae4e01, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.92565775
+      value: 0.56600046
       objectReference: {fileID: 0}
     - target: {fileID: 7149514629768058019, guid: 0298c405928157844a47c7f8deae4e01, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -30.130005
+      value: -29.741
       objectReference: {fileID: 0}
     - target: {fileID: 7149514629768058019, guid: 0298c405928157844a47c7f8deae4e01, type: 3}
       propertyPath: m_LocalRotation.w
@@ -34982,6 +35057,10 @@ PrefabInstance:
     - target: {fileID: 7149514629768058019, guid: 0298c405928157844a47c7f8deae4e01, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7529646986015689662, guid: 0298c405928157844a47c7f8deae4e01, type: 3}
+      propertyPath: animator
+      value: 
       objectReference: {fileID: 0}
     - target: {fileID: 8336417499024278235, guid: 0298c405928157844a47c7f8deae4e01, type: 3}
       propertyPath: m_Name
@@ -53396,6 +53475,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: RangedEnemy
       objectReference: {fileID: 0}
+    - target: {fileID: 8216482739654327280, guid: 2115b70540079e34ca6c46cf485998c9, type: 3}
+      propertyPath: animator
+      value: 
+      objectReference: {fileID: 438906716}
     - target: {fileID: 8737066994240562413, guid: 2115b70540079e34ca6c46cf485998c9, type: 3}
       propertyPath: m_LocalPosition.x
       value: 1.7120056

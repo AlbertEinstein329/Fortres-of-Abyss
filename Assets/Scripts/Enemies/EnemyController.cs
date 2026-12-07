@@ -65,9 +65,11 @@ namespace AbyssFirstPersonController
 
         private void Update()
         {
+            if (state == State.Dead) return;
+
             if (targetHealth.IsDead)
             {
-                if (state != State.Idle && state != State.Dead) GoIdle();
+                if (state != State.Idle) GoIdle();
                 return;
             }
 
@@ -106,7 +108,6 @@ namespace AbyssFirstPersonController
         {
             state = State.Dead;
             ResetTelegraph();
-            gameObject.SetActive(false);
         }
 
         private void GoIdle()
@@ -154,7 +155,7 @@ namespace AbyssFirstPersonController
 
         private void UpdateAttack()
         {
-            FaceTarget();
+            if (attackPhase == AttackPhase.Windup && WindupProgress < data.turnUntilWindup) FaceTarget();
 
             if (attackPhase == AttackPhase.Windup)
             {
