@@ -6,7 +6,7 @@ namespace AbyssFirstPersonController
 
     public class EnemyController : MonoBehaviour, IEnemyAttacker
     {
-        private enum State { Idle, Chase, Attack, Dead }
+        private enum State { Idle, Chase, Attack, Stunned, Dead }
         private enum AttackPhase { Windup, Recovery }
 
         [SerializeField] private EnemyData data;
@@ -25,11 +25,13 @@ namespace AbyssFirstPersonController
         private float distance;
         private float attackStartTime;
         private float phaseEndTime;
+        private float stunEndTime;
         private Color baseColor;
         private float damageMultiplier = 1f;
 
         public event Action KilledTarget;
         public event Action AttackStarted;
+        public event Action Stunned;
 
         private float WindupProgress => (Time.time - attackStartTime) / data.windupTime;
         public void ScaleDamage(float multiplier) => damageMultiplier *= multiplier;
@@ -87,6 +89,9 @@ namespace AbyssFirstPersonController
                 case State.Attack:
                     UpdateAttack();
                     break;
+                case State.Stunned:
+                    UpdateStunned();
+                    break;
                 default:
                     break;
             }
@@ -94,14 +99,60 @@ namespace AbyssFirstPersonController
 
         private void OnEnable()
         {
-            if (health != null) health.Died += OnDied;
+            if (health != null)
+            {
+                health.Died += OnDied;
+                health.Damaged += OnDamaged;
+            }
             if (animationEvents != null) animationEvents.StrikeFrame += OnStrikeFrame;
         }
 
         private void OnDisable()
         {
-            if (health != null) health.Died -= OnDied;
+            if (health != null)
+            {
+                health.Died -= OnDied;
+                health.Damaged -= OnDamaged;
+            }
             if (animationEvents != null) animationEvents.StrikeFrame -= OnStrikeFrame;
+        }
+
+        private void OnDamaged(DamageInfo info)
+        {
+            if (info.impact == HitImpact.None) return;
+            // Health invokes Damaged before Died; ignore stuns on lethal hits.
+            if (health.IsDead) return;
+            if (state != State.Attack) return;
+
+            // Stagger always stuns if stunDuration is set.
+            if (info.impact == HitImpact.Stagger && data.stunDuration > 0)
+            {
+                BeginStun(data.stunDuration);
+                return;
+            }
+
+            // Interrupt durante Windup (o Stagger contra enemigo inmune) corta el ataque
+            if (attackPhase == AttackPhase.Windup && data.interruptDuration > 0)
+            {
+                BeginStun(data.interruptDuration);
+            }
+        }
+
+        private void BeginStun(float duration)
+        {
+            state = State.Stunned;
+            stunEndTime = Time.time + duration;
+            agent.ResetPath();
+            ResetTelegraph();
+            Stunned?.Invoke();
+        }
+
+        private void UpdateStunned()
+        {
+            if (Time.time >= stunEndTime)
+            {
+                state = State.Chase;
+            }
         }
 
         private void OnDied()
@@ -124,7 +175,7 @@ namespace AbyssFirstPersonController
                 state = State.Chase;
             }
         }
-        
+
         private void UpdateChase()
         {
             if (distance >= data.loseTargetRange)

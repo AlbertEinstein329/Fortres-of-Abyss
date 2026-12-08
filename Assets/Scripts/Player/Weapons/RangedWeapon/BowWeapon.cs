@@ -95,6 +95,7 @@ namespace AbyssFirstPersonController
 
             TriggerRelease();
             SetDrawing(false);
+            ReportAttackReleased(currentAction);
             currentAction = null;
             return ActionStatus.Finished;
         }

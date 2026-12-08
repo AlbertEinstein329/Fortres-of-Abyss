@@ -1,0 +1,17 @@
+namespace AbyssFirstPersonController
+{
+    using UnityEngine;
+
+    public class #SCRIPTNAME# : MonoBehaviour
+    {
+        #region Unity Lifecycle
+
+
+        private void Awake()
+        {
+            #region Component References
+            #endregion
+        }
+        #endregion
+    }
+}

@@ -18,9 +18,11 @@ namespace AbyssFirstPersonController
             ctx.currentLocomotionContext = LocomotionContext.Grounded;
             ctx.targetCameraY = ctx.standingCameraHeight;
 
-            bool wantsSprint = ctx.input.Sprint && ctx.input.MoveInput.y > 0;
+            bool isCharging = ctx.combatController != null && ctx.combatController.IsCharging;
+            bool wantsSprint = !isCharging && ctx.input.Sprint && ctx.input.MoveInput.y > 0;
             bool isSprinting = wantsSprint && !ctx.stamina.IsExhausted && ctx.stamina.Current > 0;
             float speed = isSprinting ? ctx.sprintSpeed : ctx.walkSpeed;
+            if (isCharging) speed *= ctx.chargingSpeedMultiplier;
 
             ctx.combatPermissionsType = isSprinting ? CombatPermissions.AllExceptBlock : CombatPermissions.All;
             ctx.targetFov = isSprinting ? ctx.sprintFov : ctx.normalFov;
@@ -85,7 +87,7 @@ namespace AbyssFirstPersonController
             {
                 SwitchState(factory.Jumping());
             }
-            else if (ctx.input.Slide && ctx.input.Sprint)
+            else if (ctx.input.Slide && ctx.input.Sprint && (ctx.combatController == null || !ctx.combatController.IsCharging))
             {
                 SwitchState(factory.Sliding());
             }

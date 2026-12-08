@@ -5,7 +5,7 @@ namespace AbyssFirstPersonController
 
     public class EnemyArcher : MonoBehaviour, IEnemyAttacker
     {
-        private enum State { Idle, Aiming, Recovery, Dead }
+        private enum State { Idle, Aiming, Recovery, Dead, Stunned }
 
         [SerializeField] private EnemyData data;
         [SerializeField] private Transform shootPoint;
@@ -18,6 +18,8 @@ namespace AbyssFirstPersonController
 
         public event Action KilledTarget;
         public event Action AttackStarted;
+        public event Action Stunned;
+        private float stunEndTime;
 
         private Health health;
         private Health targetHealth;
@@ -79,18 +81,32 @@ namespace AbyssFirstPersonController
                 case State.Recovery:
                     UpdateRecovery();
                     break;
+                case State.Stunned:
+                    if (Time.time >= stunEndTime)
+                    {
+                        GoIdle();
+                    }
+                    break;
             }
         }
 
         private void OnEnable()
         {
-            if (health != null) health.Died += OnDied;
+            if (health != null)
+            { 
+                health.Died += OnDied;
+                health.Damaged += OnDamaged;
+            }
             if (animationEvents != null) animationEvents.StrikeFrame += OnReleaseFrame;
         }
 
         private void OnDisable()
         {
-            if (health != null) health.Died -= OnDied;
+            if (health != null)
+            { 
+                health.Died -= OnDied;
+                health.Damaged -= OnDamaged;
+            }
             if (animationEvents != null) animationEvents.StrikeFrame -= OnReleaseFrame;
         }
 
@@ -229,6 +245,34 @@ namespace AbyssFirstPersonController
             if (Vector3.Distance(closestPoint, TargetPoint) > hitRadius) return false;
 
             return !Physics.Raycast(shootPoint.position, lockedDirection, along, obstacleMask);
+        }
+
+        private void OnDamaged(DamageInfo info)
+        {
+            if (info.impact == HitImpact.None) return;
+            // Health invokes Damaged before Died; ignore stuns on lethal hits.
+            if (health.IsDead) return;
+            if (state != State.Aiming) return;
+
+            if (info.impact == HitImpact.Stagger && data.stunDuration > 0f)
+            {
+                BeginStun(data.stunDuration);
+                return;
+            }
+
+            // Covers Interrupt and also Stagger against stun-immune archers while aiming.
+            if (data.interruptDuration > 0f)
+            {
+                BeginStun(data.interruptDuration);
+            }
+        }
+
+        private void BeginStun(float duration)
+        {
+            state = State.Stunned;
+            stunEndTime = Time.time + duration;
+            aimLine.enabled = false;
+            Stunned?.Invoke();
         }
     }
 }

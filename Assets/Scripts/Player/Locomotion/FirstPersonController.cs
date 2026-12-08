@@ -18,6 +18,7 @@ namespace AbyssFirstPersonController
         public float dashCooldown = 0.5f;
         public float mouseSensitivity = 2f;
         public float strafeTiltAmount = 2f;
+        [Range(0.1f, 1f)] public float chargingSpeedMultiplier = 0.5f;
 
         [Header("Movement Polish")]
         public float groundAcceleration = 50f;
@@ -50,6 +51,7 @@ namespace AbyssFirstPersonController
         [HideInInspector] public CombatPermissions combatPermissionsType;
         [HideInInspector] public LocomotionContext currentLocomotionContext;
         [HideInInspector] public float nextDashTime;
+        [HideInInspector] public PlayerCombatController combatController;
 
         private PlayerBaseState currentState;
         private PlayerStateFactory states;
@@ -157,6 +159,7 @@ namespace AbyssFirstPersonController
                 return;
             }
             input = GetComponent<IInputManager>();
+            combatController = GetComponent<PlayerCombatController>();
             states = new PlayerStateFactory(this);
 
             currentState = states.Grounded();

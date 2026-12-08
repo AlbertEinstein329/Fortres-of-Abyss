@@ -18,5 +18,6 @@ namespace AbyssFirstPersonController
         public float attackDamage = 10;
         public int skillId = 0;
         public bool interruptibleByDash = true;
+        [Min(0f)] public float staminaCost = 0f;
     }
 }

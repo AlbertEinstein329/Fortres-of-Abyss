@@ -5,8 +5,9 @@ namespace AbyssFirstPersonController
     public interface IEnemyAttacker
     {
         event Action KilledTarget;
-        void ScaleDamage(float multiplier);
-
         event Action AttackStarted;
+        event Action Stunned;
+
+        void ScaleDamage(float multiplier);
     }
 }

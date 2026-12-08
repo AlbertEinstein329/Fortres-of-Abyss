@@ -19,6 +19,8 @@ namespace AbyssFirstPersonController
         [Range(0f, 1f)] public float turnUntilWindup = 0.6f;
         [Min(0.05f)] public float recoveryTime = 1.0f;
         [Min(0.1f)] public float strikeRadius = 0.8f;
+        [Min(0f)] public float stunDuration = 1.2f;
+        [Min(0f)] public float interruptDuration = 0.4f;
 
         private void OnValidate()
         {

@@ -64,6 +64,12 @@ namespace AbyssFirstPersonController
             animator.SetFloat(SpeedHash, speed);
             animator.ResetTrigger(action.animatorTrigger);
             animator.SetTrigger(action.animatorTrigger);
+            ReportAttackReleased(action);
+        }
+
+        protected void ReportAttackReleased(CombatAction action)
+        {
+            combat.ReportAttackReleased(Type, action.kind == ActionKind.Charge);
         }
 
         public virtual void AnimEvent_ActionEnd()
