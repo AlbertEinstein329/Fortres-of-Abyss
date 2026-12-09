@@ -1081,29 +1081,9 @@ PrefabInstance:
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 
       objectReference: {fileID: 2044078387}
-    - target: {fileID: 2251775373769881276, guid: 2aa1589e349f9eb459feb9a4d7c1f9da, type: 3}
-      propertyPath: m_AnchoredPosition.x
-      value: 192
-      objectReference: {fileID: 0}
-    - target: {fileID: 3186005494770177917, guid: 2aa1589e349f9eb459feb9a4d7c1f9da, type: 3}
-      propertyPath: m_AnchorMax.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 3879840979393549460, guid: 2aa1589e349f9eb459feb9a4d7c1f9da, type: 3}
-      propertyPath: m_AnchoredPosition.x
-      value: 192
-      objectReference: {fileID: 0}
-    - target: {fileID: 4173772797054051740, guid: 2aa1589e349f9eb459feb9a4d7c1f9da, type: 3}
-      propertyPath: m_AnchoredPosition.x
-      value: 192
-      objectReference: {fileID: 0}
     - target: {fileID: 4961234754162749422, guid: 2aa1589e349f9eb459feb9a4d7c1f9da, type: 3}
       propertyPath: m_Name
       value: OptionsPanel
-      objectReference: {fileID: 0}
-    - target: {fileID: 5120976161699393228, guid: 2aa1589e349f9eb459feb9a4d7c1f9da, type: 3}
-      propertyPath: m_AnchorMax.y
-      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6534193735339657059, guid: 2aa1589e349f9eb459feb9a4d7c1f9da, type: 3}
       propertyPath: m_Pivot.x
@@ -1183,14 +1163,6 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6534193735339657059, guid: 2aa1589e349f9eb459feb9a4d7c1f9da, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8558271719329422072, guid: 2aa1589e349f9eb459feb9a4d7c1f9da, type: 3}
-      propertyPath: m_AnchorMax.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8895728230183128707, guid: 2aa1589e349f9eb459feb9a4d7c1f9da, type: 3}
-      propertyPath: m_AnchorMax.y
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []

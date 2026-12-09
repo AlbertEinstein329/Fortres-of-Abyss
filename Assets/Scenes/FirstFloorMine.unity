@@ -20016,17 +20016,6 @@ MonoBehaviour:
   deactivateOnDeath:
   - {fileID: 983362711}
   playerHealth: {fileID: 1573458318}
---- !u!114 &589638490 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 7454329373672126405, guid: ff29a34be2601814b94fc9c3a3320558, type: 3}
-  m_PrefabInstance: {fileID: 775196150}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
 --- !u!4 &589746628 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4193013062766040, guid: d4b56e6809c4abd4a94ed45b71dfeefd, type: 3}
@@ -26690,17 +26679,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 73aa505764d2bf745b89783ad7f78aa4, type: 3}
---- !u!114 &744717049 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 3611334256586373975, guid: ff29a34be2601814b94fc9c3a3320558, type: 3}
-  m_PrefabInstance: {fileID: 775196150}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
 --- !u!1 &746217799
 GameObject:
   m_ObjectHideFlags: 0
@@ -28094,57 +28072,13 @@ PrefabInstance:
       propertyPath: health
       value: 
       objectReference: {fileID: 1573458318}
-    - target: {fileID: 810042451289054290, guid: ff29a34be2601814b94fc9c3a3320558, type: 3}
-      propertyPath: m_AnchorMax.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 810042451289054290, guid: ff29a34be2601814b94fc9c3a3320558, type: 3}
-      propertyPath: m_AnchorMax.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 810042451289054290, guid: ff29a34be2601814b94fc9c3a3320558, type: 3}
-      propertyPath: m_AnchorMin.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 1097939364584016561, guid: ff29a34be2601814b94fc9c3a3320558, type: 3}
-      propertyPath: m_Name
-      value: ForemanHealthBarBackground
-      objectReference: {fileID: 0}
     - target: {fileID: 1428767760141310678, guid: ff29a34be2601814b94fc9c3a3320558, type: 3}
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 1627344385024510191, guid: ff29a34be2601814b94fc9c3a3320558, type: 3}
-      propertyPath: m_AnchoredPosition.y
-      value: 175.2
-      objectReference: {fileID: 0}
-    - target: {fileID: 1979107738988867756, guid: ff29a34be2601814b94fc9c3a3320558, type: 3}
-      propertyPath: m_LocalScale.x
-      value: 0.3
-      objectReference: {fileID: 0}
-    - target: {fileID: 1979107738988867756, guid: ff29a34be2601814b94fc9c3a3320558, type: 3}
-      propertyPath: m_LocalScale.y
-      value: 0.86
-      objectReference: {fileID: 0}
     - target: {fileID: 2186853273882444050, guid: ff29a34be2601814b94fc9c3a3320558, type: 3}
       propertyPath: m_Name
       value: Canvas
-      objectReference: {fileID: 0}
-    - target: {fileID: 2503588787525777332, guid: ff29a34be2601814b94fc9c3a3320558, type: 3}
-      propertyPath: m_text
-      value: "Thanks for playing \nVaults of Greed: The Living Labyrinth"
-      objectReference: {fileID: 0}
-    - target: {fileID: 2503588787525777332, guid: ff29a34be2601814b94fc9c3a3320558, type: 3}
-      propertyPath: m_fontColor.b
-      value: 0.3160377
-      objectReference: {fileID: 0}
-    - target: {fileID: 2503588787525777332, guid: ff29a34be2601814b94fc9c3a3320558, type: 3}
-      propertyPath: m_fontColor.g
-      value: 0.9017168
-      objectReference: {fileID: 0}
-    - target: {fileID: 2503588787525777332, guid: ff29a34be2601814b94fc9c3a3320558, type: 3}
-      propertyPath: m_fontColor32.rgba
-      value: 4283557631
       objectReference: {fileID: 0}
     - target: {fileID: 3414165569466662529, guid: ff29a34be2601814b94fc9c3a3320558, type: 3}
       propertyPath: playerHealth
@@ -28166,110 +28100,22 @@ PrefabInstance:
       propertyPath: audioSource
       value: 
       objectReference: {fileID: 609109408}
-    - target: {fileID: 5202307371659573453, guid: ff29a34be2601814b94fc9c3a3320558, type: 3}
-      propertyPath: m_Color.a
-      value: 0.34901962
-      objectReference: {fileID: 0}
-    - target: {fileID: 5202307371659573453, guid: ff29a34be2601814b94fc9c3a3320558, type: 3}
-      propertyPath: m_Color.b
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5202307371659573453, guid: ff29a34be2601814b94fc9c3a3320558, type: 3}
-      propertyPath: m_Color.g
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5202307371659573453, guid: ff29a34be2601814b94fc9c3a3320558, type: 3}
-      propertyPath: m_Color.r
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5249984171897097507, guid: ff29a34be2601814b94fc9c3a3320558, type: 3}
-      propertyPath: m_AnchoredPosition.y
-      value: -123
-      objectReference: {fileID: 0}
-    - target: {fileID: 5402226523533726450, guid: ff29a34be2601814b94fc9c3a3320558, type: 3}
-      propertyPath: m_LocalScale.y
-      value: 1.3279836
-      objectReference: {fileID: 0}
-    - target: {fileID: 5402226523533726450, guid: ff29a34be2601814b94fc9c3a3320558, type: 3}
-      propertyPath: m_AnchoredPosition.y
-      value: -193.37
-      objectReference: {fileID: 0}
-    - target: {fileID: 5691754725320928385, guid: ff29a34be2601814b94fc9c3a3320558, type: 3}
-      propertyPath: m_Color.a
-      value: 0.54509807
-      objectReference: {fileID: 0}
-    - target: {fileID: 5691754725320928385, guid: ff29a34be2601814b94fc9c3a3320558, type: 3}
-      propertyPath: m_Color.b
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5691754725320928385, guid: ff29a34be2601814b94fc9c3a3320558, type: 3}
-      propertyPath: m_Color.g
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5691754725320928385, guid: ff29a34be2601814b94fc9c3a3320558, type: 3}
-      propertyPath: m_Color.r
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5894711117494407639, guid: ff29a34be2601814b94fc9c3a3320558, type: 3}
-      propertyPath: m_AnchorMax.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5894711117494407639, guid: ff29a34be2601814b94fc9c3a3320558, type: 3}
-      propertyPath: m_AnchorMax.y
-      value: 0
-      objectReference: {fileID: 0}
     - target: {fileID: 6556257476462678339, guid: ff29a34be2601814b94fc9c3a3320558, type: 3}
       propertyPath: mastery
       value: 
       objectReference: {fileID: 83739331}
-    - target: {fileID: 6663313137842832812, guid: ff29a34be2601814b94fc9c3a3320558, type: 3}
-      propertyPath: m_AnchorMax.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6663313137842832812, guid: ff29a34be2601814b94fc9c3a3320558, type: 3}
-      propertyPath: m_AnchorMax.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6924973685707105763, guid: ff29a34be2601814b94fc9c3a3320558, type: 3}
-      propertyPath: m_AnchorMax.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6924973685707105763, guid: ff29a34be2601814b94fc9c3a3320558, type: 3}
-      propertyPath: m_AnchorMax.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6924973685707105763, guid: ff29a34be2601814b94fc9c3a3320558, type: 3}
-      propertyPath: m_AnchorMin.x
-      value: 0
-      objectReference: {fileID: 0}
+    - target: {fileID: 7022805414339195303, guid: ff29a34be2601814b94fc9c3a3320558, type: 3}
+      propertyPath: controlLock
+      value: 
+      objectReference: {fileID: 1573458330}
     - target: {fileID: 7638378118227889262, guid: ff29a34be2601814b94fc9c3a3320558, type: 3}
       propertyPath: controlLock
       value: 
       objectReference: {fileID: 1573458330}
-    - target: {fileID: 7786379394202396403, guid: ff29a34be2601814b94fc9c3a3320558, type: 3}
-      propertyPath: m_fontSize
-      value: 30
-      objectReference: {fileID: 0}
-    - target: {fileID: 7786379394202396403, guid: ff29a34be2601814b94fc9c3a3320558, type: 3}
-      propertyPath: m_fontSizeBase
-      value: 30
-      objectReference: {fileID: 0}
-    - target: {fileID: 7786379394202396403, guid: ff29a34be2601814b94fc9c3a3320558, type: 3}
-      propertyPath: m_VerticalAlignment
-      value: 512
-      objectReference: {fileID: 0}
-    - target: {fileID: 7786379394202396403, guid: ff29a34be2601814b94fc9c3a3320558, type: 3}
-      propertyPath: m_HorizontalAlignment
-      value: 2
-      objectReference: {fileID: 0}
     - target: {fileID: 7811744829379330815, guid: ff29a34be2601814b94fc9c3a3320558, type: 3}
       propertyPath: stamina
       value: 
       objectReference: {fileID: 1573458315}
-    - target: {fileID: 8382623803015071862, guid: ff29a34be2601814b94fc9c3a3320558, type: 3}
-      propertyPath: m_text
-      value: Main Menu
-      objectReference: {fileID: 0}
     - target: {fileID: 8767116242755064748, guid: ff29a34be2601814b94fc9c3a3320558, type: 3}
       propertyPath: m_Pivot.x
       value: 0
@@ -28355,13 +28201,9 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 1527656806}
     m_RemovedComponents: []
-    m_RemovedGameObjects:
-    - {fileID: 7376944452130007346, guid: ff29a34be2601814b94fc9c3a3320558, type: 3}
+    m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 2186853273882444050, guid: ff29a34be2601814b94fc9c3a3320558, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 775196155}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: ff29a34be2601814b94fc9c3a3320558, type: 3}
 --- !u!114 &775196151 stripped
 MonoBehaviour:
@@ -28390,27 +28232,6 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 2208909286681434232, guid: ff29a34be2601814b94fc9c3a3320558, type: 3}
   m_PrefabInstance: {fileID: 775196150}
   m_PrefabAsset: {fileID: 0}
---- !u!1 &775196154 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 2186853273882444050, guid: ff29a34be2601814b94fc9c3a3320558, type: 3}
-  m_PrefabInstance: {fileID: 775196150}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &775196155
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 775196154}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 955c60cac4d679d4da68836022fa09d1, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::AbyssFirstPersonController.LoreNoteReader
-  controlLock: {fileID: 1573458330}
-  panel: {fileID: 2016210945}
-  titleLabel: {fileID: 744717049}
-  bodyLabel: {fileID: 589638490}
 --- !u!1001 &775303838
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -74250,11 +74071,6 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 2.608058, y: 1.0529307, z: 2.6323268}
   m_Center: {x: -0.1398282, y: 0.52646154, z: -0.0012134314}
---- !u!1 &2016210945 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 1428767760141310678, guid: ff29a34be2601814b94fc9c3a3320558, type: 3}
-  m_PrefabInstance: {fileID: 775196150}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &2016782611 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 787163530567145332, guid: cc4da32e046a7204689b1b4f532162d4, type: 3}
