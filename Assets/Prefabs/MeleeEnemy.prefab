@@ -419,6 +419,8 @@ MonoBehaviour:
   healthMultiplier: 1.25
   damageMultiplier: 1.2
   sizeMultiplier: 1.08
+  promotionDelay: 1.2
+  growDuration: 0.5
 --- !u!114 &9139907056883225915
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1676,6 +1678,10 @@ PrefabInstance:
       propertyPath: m_Controller
       value: 
       objectReference: {fileID: 9100000, guid: ead76562591f61246874b2f911cbde67, type: 2}
+    - target: {fileID: 5866666021909216657, guid: 1d3c3cbd55a608e4fa7c1ef7d7379761, type: 3}
+      propertyPath: m_ApplyRootMotion
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6000407479487422213, guid: 1d3c3cbd55a608e4fa7c1ef7d7379761, type: 3}
       propertyPath: m_LocalPosition.x
       value: -0.000000014901167
