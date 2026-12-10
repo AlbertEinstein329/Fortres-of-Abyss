@@ -10,7 +10,6 @@ namespace AbyssFirstPersonController
 
         [Header("Draw Pose")]
         [SerializeField, Min(0.01f)] private float fullDrawTime = 1f;
-        [SerializeField, Range(0f, 1f)] private float minDrawDamageMultiplier = 0.25f;
         [SerializeField] private Animator bowAnimator;
 
         private static readonly int DrawRatioHash = Animator.StringToHash("DrawRatio");
@@ -102,8 +101,8 @@ namespace AbyssFirstPersonController
 
         private float CalculateDamage(float chargeRatio)
         {
-            float multiplier = Mathf.Lerp(minDrawDamageMultiplier, 1f, chargeRatio);
-            return currentAction.attackDamage * multiplier;
+            float chargeMultiplier = Mathf.Lerp(currentAction.minChargeDamageMultiplier, 1f, chargeRatio);
+            return currentAction.attackDamage * chargeMultiplier * combat.GetMasteryDamageMultiplier(Type);
         }
 
         private ActionStatus CancelDraw()

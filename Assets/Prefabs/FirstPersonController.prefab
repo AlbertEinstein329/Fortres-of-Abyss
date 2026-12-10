@@ -611,6 +611,7 @@ MonoBehaviour:
   dashCooldown: 0.5
   mouseSensitivity: 2.5
   strafeTiltAmount: 1.5
+  chargingSpeedMultiplier: 0.5
   groundAcceleration: 50
   groundDeceleration: 60
   currentVelocity: {x: 0, y: 0, z: 0}
@@ -635,6 +636,7 @@ MonoBehaviour:
   combatPermissionsType: 0
   currentLocomotionContext: 0
   nextDashTime: 0
+  combatController: {fileID: 0}
   normalFov: 70
   sprintFov: 90
   slideFovBoost: 5
@@ -703,6 +705,7 @@ MonoBehaviour:
   fpscontroller: {fileID: 0}
   skillProgress: {fileID: 0}
   actionFinished: 0
+  stamina: {fileID: 0}
   equippedWeapon: {fileID: 3759209852524453062}
   weapons:
   - {fileID: 3759209852524453062}
@@ -804,8 +807,12 @@ MonoBehaviour:
   levelCurve: {fileID: 11400000, guid: c87084d562a1ea24eb4c23a4b45e0d05, type: 2}
   masteries:
   - type: 1
-    level: 0
+    level: 1
     xp: 0
+  - type: 3
+    level: 1
+    xp: 0
+  damageBonusPerLevel: 0.08
 --- !u!114 &1753844427417387967
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -898,6 +905,9 @@ MonoBehaviour:
   heavyHitClip: {fileID: 8300000, guid: 64052350e1c642c46ae3f682ec7fabc5, type: 3}
   blockClip: {fileID: 8300000, guid: 8e728a1e9d3dc5f41a2d59668c45e98e, type: 3}
   hurtClip: {fileID: 8300000, guid: bc9ec8d5540668b46bb770bb879c0d38, type: 3}
+  swingClip: {fileID: 0}
+  heavySwingClip: {fileID: 0}
+  bowReleaseClip: {fileID: 0}
   lightHitStop: 0.04
   heavyHitStop: 0.08
   killHitStop: 0.12
@@ -1156,6 +1166,7 @@ MonoBehaviour:
     attackDamage: 10
     skillId: 0
     interruptibleByDash: 1
+    staminaCost: 0
   hitMask:
     serializedVersion: 2
     m_Bits: 9
@@ -1173,8 +1184,8 @@ MonoBehaviour:
     attackDamage: 20
     skillId: 3
     interruptibleByDash: 1
+    staminaCost: 0
   fullDrawTime: 1
-  minDrawDamageMultiplier: 0.25
   bowAnimator: {fileID: 7275716794114177299}
 --- !u!95 &2359502061221533411
 Animator:
@@ -1316,6 +1327,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AbyssFirstPersonController.PlayerArmsAnimator
   combat: {fileID: 2079816808709430879}
   block: {fileID: 5431152094982378825}
+  locomotion: {fileID: 0}
+  moveSpeedDamp: 0.1
 --- !u!4 &3241840775995541914 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 937fb697abb2baa459e6d742576d0081, type: 3}
@@ -1605,6 +1618,7 @@ MonoBehaviour:
     attackDamage: 13
     skillId: 0
     interruptibleByDash: 1
+    staminaCost: 0
   secondaryAction:
     allowedContexts: 1
     kind: 1
@@ -1619,6 +1633,7 @@ MonoBehaviour:
     attackDamage: 20
     skillId: 0
     interruptibleByDash: 1
+    staminaCost: 0
   skill1Action:
     allowedContexts: 103
     kind: 0
@@ -1633,6 +1648,7 @@ MonoBehaviour:
     attackDamage: 25
     skillId: 17
     interruptibleByDash: 1
+    staminaCost: 0
   blockAction:
     allowedContexts: 113
     kind: 1
@@ -1647,6 +1663,9 @@ MonoBehaviour:
     attackDamage: 10
     skillId: 0
     interruptibleByDash: 1
+    staminaCost: 0
+  staggerMinCharge: 1
+  interruptMinCharge: 0.5
 --- !u!1001 &9035285497386072045
 PrefabInstance:
   m_ObjectHideFlags: 0

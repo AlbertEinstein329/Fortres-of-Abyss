@@ -17,6 +17,7 @@ namespace AbyssFirstPersonController
         [Header("Weapon")]
         [SerializeField] private WeaponBase equippedWeapon;
         [SerializeField] private WeaponBase[] weapons;
+        private PlayerMastery mastery;
 
         public void ForwardActionHit() => equippedWeapon.AnimEvent_ActionHit();
         public void ForwardActionEnd() => equippedWeapon.AnimEvent_ActionEnd();
@@ -69,6 +70,12 @@ namespace AbyssFirstPersonController
             fpscontroller = GetComponent<FirstPersonController>();
             combatInput = GetComponent<ICombatInputManager>();
             skillProgress = GetComponent<SkillProgress>();
+            mastery = GetComponent<PlayerMastery>();
+            if (mastery == null)
+            {
+                Fail("PlayerCombatController needs a PlayerMastery component.");
+                return;
+            }
 
             stamina = GetComponent<Stamina>();
             if (stamina == null)
@@ -146,6 +153,11 @@ namespace AbyssFirstPersonController
         public void ReportChargeFull()
         {
             ChargeFull?.Invoke();
+        }
+
+        public float GetMasteryDamageMultiplier(WeaponType type)
+        {
+            return mastery.GetDamageMultiplier(type.ToMasteryType());
         }
 
         private void Fail(string message)

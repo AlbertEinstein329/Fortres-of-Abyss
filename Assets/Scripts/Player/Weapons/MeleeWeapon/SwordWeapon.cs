@@ -230,8 +230,8 @@ namespace AbyssFirstPersonController
 
         private float CalculateDamage()
         {
-            float multiplier = Mathf.Lerp(currentAction.minChargeDamageMultiplier, 1f, CurrentChargeRatio);
-            return currentAction.attackDamage * multiplier;
+            float chargeMultiplier = Mathf.Lerp(currentAction.minChargeDamageMultiplier, 1f, CurrentChargeRatio);
+            return currentAction.attackDamage * chargeMultiplier * combat.GetMasteryDamageMultiplier(Type);
         }
 
         private bool SwingTimeOut()

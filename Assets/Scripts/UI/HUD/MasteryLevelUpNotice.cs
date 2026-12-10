@@ -49,7 +49,8 @@ namespace AbyssFirstPersonController
 
         private void OnLevelChanged(MasteryType type, int newLevel)
         {
-            label.text = $"{type} mastery {newLevel}";
+            int bonusPercent = Mathf.RoundToInt((mastery.GetDamageMultiplier(type) - 1f) * 100f);
+            label.text = $"{type} mastery {newLevel}\n+{bonusPercent}% damage";
             panel.SetActive(true);
             hideTime = Time.time + displayTime;
         }

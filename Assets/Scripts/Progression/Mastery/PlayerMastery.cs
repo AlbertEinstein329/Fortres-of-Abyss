@@ -16,6 +16,7 @@ namespace AbyssFirstPersonController
 
         [SerializeField] private LevelCurve levelCurve;
         [SerializeField] private List<MasteryEntry> masteries = new List<MasteryEntry>();
+        [SerializeField, Min(0f)] private float damageBonusPerLevel = 0.05f;
 
         public event Action<MasteryType, int> LevelChanged;
         public LevelCurve Curve => levelCurve;
@@ -32,6 +33,12 @@ namespace AbyssFirstPersonController
         public int GetLevel(MasteryType type)
         {
             return masteries.Find(m => m.type == type)?.level ?? 1;
+        }
+
+        public float GetDamageMultiplier(MasteryType type)
+        {
+            int levelsGained = Mathf.Max(0, GetLevel(type) - 1);
+            return 1f + levelsGained * damageBonusPerLevel;
         }
 
         public void AddXp(MasteryType type, float amount)

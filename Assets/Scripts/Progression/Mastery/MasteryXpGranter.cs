@@ -38,7 +38,7 @@ namespace AbyssFirstPersonController
 
         private void OnHitConfirmed(HitReport report)
         {
-            MasteryType type = ToMasteryType(report.weaponType);
+            MasteryType type = report.weaponType.ToMasteryType();
             if (type == MasteryType.None) return;
 
             int currentLevel = mastery.GetLevel(type);
@@ -77,19 +77,6 @@ namespace AbyssFirstPersonController
         {
             float rawRatio = (float)targetLevel / Mathf.Max(1, masteryLevel);
             return Mathf.Clamp(rawRatio, minXpRatio, maxXpRatio);
-        }
-
-        private static MasteryType ToMasteryType(WeaponType weapon)
-        { 
-            switch (weapon)
-            {
-                case WeaponType.Sword:
-                    return MasteryType.Sword;
-                case WeaponType.Bow:
-                    return MasteryType.Bow;
-                default:
-                    return MasteryType.None;
-            }
         }
 
         private void Fail(string message)
