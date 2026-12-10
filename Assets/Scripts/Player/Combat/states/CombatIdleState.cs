@@ -54,7 +54,7 @@ namespace AbyssFirstPersonController
             if (action == null) return;
             if ((locoContext & action.allowedContexts) == 0) return;
             if (action.skillId != 0 && !ctx.skillProgress.IsUnlocked(action.skillId)) return;
-            //Debug.Log($"Starting action {action.name} in context {locoContext}");
+            if (action.staminaCost > 0f && !ctx.stamina.TrySpend(action.staminaCost)) return;
 
             CombatBaseState next = action.kind == ActionKind.Charge
                 ? combatStateFactory.Charge(action)

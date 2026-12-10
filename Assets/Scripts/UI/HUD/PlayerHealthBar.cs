@@ -12,14 +12,14 @@ namespace AbyssFirstPersonController
         {
             if (health == null)
             {
-                Debug.LogError("PlayerHealthBar no tiene asignado el componente Health.", this);
+                Debug.LogError("PlayerHealthBar needs a Health reference.", this);
                 enabled = false;
                 return;
             }
 
             if (fillImage == null)
             {
-                Debug.LogError("PlayerHealthBar no tiene asignada la Image de relleno.", this);
+                Debug.LogError("PlayerHealthBar needs a fill Image reference.", this);
                 enabled = false;
                 return;
             }
@@ -27,17 +27,26 @@ namespace AbyssFirstPersonController
 
         private void Start()
         {
+            // Sync immediately in case Health changed before this UI object was enabled.
             Refresh();
         }
 
         private void OnEnable()
         {
-            if (health != null) health.Changed += Refresh;
+            if (health != null)
+            {
+                health.Changed += Refresh;
+                // Sync immediately in case Health changed while this UI object was disabled.
+                Refresh();
+            }
         }
 
         private void OnDisable()
         {
-            if (health != null) health.Changed -= Refresh;
+            if (health != null)
+            {
+                health.Changed -= Refresh;
+            }
         }
 
         private void Refresh()

@@ -10,6 +10,10 @@ namespace AbyssFirstPersonController
         [SerializeField] private CombatAction skill1Action;
         [SerializeField] private CombatAction blockAction;
 
+        [Header("Stagger")]
+        [SerializeField, Range(0f, 1f)] private float staggerMinCharge = 1f;
+        [SerializeField, Range(0f, 1f)] private float interruptMinCharge = 0.5f;
+
         private enum ChargePhase { None, Charging, Swinging }
 
         private static readonly int BlockingHash = Animator.StringToHash("Blocking");
@@ -30,6 +34,17 @@ namespace AbyssFirstPersonController
 
         private readonly HashSet<IDamageable> damageablesHit = new HashSet<IDamageable>();
         private readonly List<DamageResult> hitResults = new List<DamageResult>();
+
+        private HitImpact Impact
+        {
+            get
+            {
+                if (chargePhase != ChargePhase.Swinging) return HitImpact.None;
+                if (chargeRatio >= staggerMinCharge) return HitImpact.Stagger;
+                if (chargeRatio >= interruptMinCharge) return HitImpact.Interrupt;
+                return HitImpact.None;
+            }
+        }
 
         public override CombatAction GetAction(CombatSlot slot)
         {
@@ -126,6 +141,7 @@ namespace AbyssFirstPersonController
             chargePhase = ChargePhase.Swinging;
             swingFinished = false;
 
+            // Exit the charge pose before base.BeginAction fires the Attack trigger.
             SetCharging(false);
             base.BeginAction(currentAction, combat.fpscontroller.currentLocomotionContext);
         }
@@ -160,7 +176,7 @@ namespace AbyssFirstPersonController
             // Reset ChargeRatio so the next heavy attack does not start on a drawn frame.
             if (!charging)
             {
-                animator.SetFloat(ChargeRatioHash, 0f);
+                SetChargeRatio(0f);
             }
         }
 
@@ -179,7 +195,7 @@ namespace AbyssFirstPersonController
                 IDamageable damageable = hitCollider.GetComponentInParent<IDamageable>();
                 if (damageable != null && damageablesHit.Add(damageable))
                 {
-                    DamageResult result = damageable.TakeDamage(new DamageInfo(CalculateDamage(), hitOrigin.position));
+                    DamageResult result = damageable.TakeDamage(new DamageInfo(CalculateDamage(), hitOrigin.position, Impact));
                     hitResults.Add(result);
                 }
             }
@@ -201,20 +217,19 @@ namespace AbyssFirstPersonController
         }
 
         private void OnDrawGizmosSelected()
-        {   
+        {
             if (hitOrigin == null || primaryAction == null) return;
 
             float radius = currentAction != null ? currentAction.attackRadius : primaryAction.attackRadius;
             float range = currentAction != null ? currentAction.attackRange : primaryAction.attackRange;
-            
-            Vector3 gizmoCenter = hitOrigin.position +hitOrigin.forward * (range - radius);
+
+            Vector3 gizmoCenter = hitOrigin.position + hitOrigin.forward * (range - radius);
             Gizmos.color = Color.red;
             Gizmos.DrawWireSphere(gizmoCenter, radius);
         }
 
         private float CalculateDamage()
         {
-
             float multiplier = Mathf.Lerp(currentAction.minChargeDamageMultiplier, 1f, CurrentChargeRatio);
             return currentAction.attackDamage * multiplier;
         }

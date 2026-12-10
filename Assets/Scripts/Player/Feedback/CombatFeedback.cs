@@ -13,6 +13,9 @@ namespace AbyssFirstPersonController
         [SerializeField] private AudioClip heavyHitClip;
         [SerializeField] private AudioClip blockClip;
         [SerializeField] private AudioClip hurtClip;
+        [SerializeField] private AudioClip swingClip;
+        [SerializeField] private AudioClip heavySwingClip;
+        [SerializeField] private AudioClip bowReleaseClip;
 
         [Header("Hit Stop")]
         [SerializeField, Min(0f)] private float lightHitStop = 0.04f;
@@ -47,14 +50,22 @@ namespace AbyssFirstPersonController
 
         private void OnEnable()
         {
-            if (combat != null) combat.HitConfirmed += OnHitConfirmed;
+            if (combat != null)
+            {
+                combat.HitConfirmed += OnHitConfirmed;
+                combat.AttackReleased += OnAttackReleased;
+            }
             if (health != null) health.Damaged += OnHurt;
             if (block != null) block.Blocked += OnBlocked;
         }
 
         private void OnDisable()
         {
-            if (combat != null) combat.HitConfirmed -= OnHitConfirmed;
+            if (combat != null)
+            {
+                combat.HitConfirmed -= OnHitConfirmed;
+                combat.AttackReleased -= OnAttackReleased;
+            }
             if (health != null) health.Damaged -= OnHurt;
             if (block != null) block.Blocked -= OnBlocked;
         }
@@ -86,6 +97,23 @@ namespace AbyssFirstPersonController
 
             AudioClip clipToPlay = (isHeavy || killedAny) && heavyHitClip != null ? heavyHitClip : hitClip;
             PlayClip(clipToPlay);
+        }
+
+        private void OnAttackReleased(WeaponType type, bool isHeavy)
+        {
+            if (type == WeaponType.Bow)
+            {
+                PlayClip(bowReleaseClip);
+                return;
+            }
+
+            if (isHeavy && heavySwingClip != null)
+            {
+                PlayClip(heavySwingClip);
+                return;
+            }
+
+            PlayClip(swingClip);
         }
 
         private void OnHurt(DamageInfo info)

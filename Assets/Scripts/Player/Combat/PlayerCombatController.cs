@@ -12,6 +12,7 @@ namespace AbyssFirstPersonController
         [HideInInspector] public ICombatInputManager combatInput;
         [HideInInspector] public SkillProgress skillProgress;
         [HideInInspector] public bool actionFinished;
+        [HideInInspector] public Stamina stamina;
 
         [Header("Weapon")]
         [SerializeField] private WeaponBase equippedWeapon;
@@ -22,10 +23,15 @@ namespace AbyssFirstPersonController
 
         public IWeapon EquippedWeapon => equippedWeapon;
         public bool IsBlocking => equippedWeapon != null && equippedWeapon.IsBlocking;
+        public bool IsCharging => CurrentState is CombatChargingState;
         public float CurrentCharge => equippedWeapon != null ? equippedWeapon.CurrentCharge : 0f;
         public event Action<HitReport> HitConfirmed;
         public event Action<WeaponType> WeaponChanged;
         public event Action ChargeFull;
+        public event Action<WeaponType, bool> AttackReleased;
+
+        public void ReportAttackReleased(WeaponType type, bool isHeavy) => AttackReleased?.Invoke(type, isHeavy);
+
 
         private void Awake()
         {
@@ -63,6 +69,14 @@ namespace AbyssFirstPersonController
             fpscontroller = GetComponent<FirstPersonController>();
             combatInput = GetComponent<ICombatInputManager>();
             skillProgress = GetComponent<SkillProgress>();
+
+            stamina = GetComponent<Stamina>();
+            if (stamina == null)
+            {
+                Fail("PlayerCombatController needs a Stamina component.");
+                return;
+            }
+
             States = new CombatStateFactory(this);
             CurrentState = States.Idle();
             CurrentState.EnterState();
